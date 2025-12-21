@@ -30,7 +30,7 @@ const UserSchema = new mongoose.Schema(
         family_id: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Family",
-            default: []
+            default: null
         },
     },
     {

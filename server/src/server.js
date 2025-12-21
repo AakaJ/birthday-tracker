@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import googleAuth from "./routes/auth.routes.js";
+import session from "express-session";
 dotenv.config({
     quiet: true,
 })
@@ -18,6 +20,19 @@ const PORT = process.env.PORT || 8080
 
 app.use(express.json());
 app.use(cors(corsOptions));
+app.use(session({
+    resave: false,
+    saveUninitialized: false,
+    secret: process.env.EXPRESS_SECRET,
+    cookie: {
+        secure: false,
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000 
+    }
+}))
+
+app.use("/auth/google", googleAuth);
 
 mongoose.connect(process.env.MONGODB_CONNECTION_URI)
 .then(() => {
