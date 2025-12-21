@@ -1,0 +1,31 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+dotenv.config({
+    quiet: true,
+})
+
+const corsOptions = {
+    origin: [
+        "http://localhost:5173",
+        process.env.FRONTEND_URL,
+    ],
+    credentials: true
+}
+const app = express();
+const PORT = process.env.PORT || 8080
+
+app.use(express.json());
+app.use(cors(corsOptions));
+
+mongoose.connect(process.env.MONGODB_CONNECTION_URI)
+.then(() => {
+    console.log("Successfully connected to database");
+    app.listen(PORT, () => {
+        console.log(`Listening on ${PORT}`);
+    })
+})
+.catch(() => {
+    throw new Error("Failed connecting to database");
+})
