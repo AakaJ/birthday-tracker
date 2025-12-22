@@ -2,45 +2,50 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import googleAuth from "./routes/auth.routes.js";
+import googleAuth from "./routes/auth.route.js";
 import session from "express-session";
+import familyRouter from "./routes/family.route.js";
+import passport from "passport";
 dotenv.config({
-    quiet: true,
-})
+  quiet: true,
+});
 
 const corsOptions = {
-    origin: [
-        "http://localhost:5173",
-        process.env.FRONTEND_URL,
-    ],
-    credentials: true
-}
+  origin: ["http://localhost:5173", process.env.FRONTEND_URL],
+  credentials: true,
+};
 const app = express();
-const PORT = process.env.PORT || 8080
+const PORT = process.env.PORT || 8080;
 
 app.use(express.json());
 app.use(cors(corsOptions));
-app.use(session({
+app.use(
+  session({
     resave: false,
     saveUninitialized: false,
     secret: process.env.EXPRESS_SECRET,
     cookie: {
-        secure: false,
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 24 * 60 * 60 * 1000 
-    }
-}))
+      secure: false,
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+    },
+  })
+);
+app.use(passport.initialize());
+app.use(passport.session());
 
 app.use("/auth/google", googleAuth);
+app.use("/family", familyRouter)
 
-mongoose.connect(process.env.MONGODB_CONNECTION_URI)
-.then(() => {
+mongoose
+  .connect(process.env.MONGODB_CONNECTION_URI)
+  .then(() => {
     console.log("Successfully connected to database");
     app.listen(PORT, () => {
-        console.log(`Listening on ${PORT}`);
-    })
-})
-.catch(() => {
+      console.log(`Listening on ${PORT}`);
+    });
+  })
+  .catch(() => {
     throw new Error("Failed connecting to database");
-})
+  });
