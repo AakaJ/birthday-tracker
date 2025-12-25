@@ -1,3 +1,10 @@
+import dotenv from "dotenv";
+dotenv.config({
+  quiet: true,
+})
+
+const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+
 export const logOut = (req, res) => {
   req.logout((err) => {
     if (err) {
@@ -5,9 +12,7 @@ export const logOut = (req, res) => {
     }
 
     req.session.destroy();
-    res.json({
-      message: "Successfully logged out",
-    });
+    res.redirect(`${FRONTEND_URL}/dashboard`);
   });
 };
 
@@ -29,5 +34,5 @@ export const failure = (req, res) => {
 };
 
 export const redirect = (req, res) => {
-  res.redirect("/auth/google/profile");
+  res.redirect(FRONTEND_URL);
 };

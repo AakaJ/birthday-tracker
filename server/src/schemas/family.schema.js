@@ -7,11 +7,12 @@ const FamilySchema = new mongoose.Schema(
       required: true,
     },
 
-    members: {
-      type: [mongoose.Schema.Types.ObjectId],
-      ref: "FamilyMember",
-      default: null,
-    },
+    members: [{
+      firstName: String,
+      lastName: String,
+      age: String,
+      dateOfBirth: String
+    }],
 
     family_admin: {
       type: [mongoose.Schema.Types.ObjectId],

@@ -63,8 +63,15 @@ export const deleteFamily = async (req, res) => {
   try {
     const check = await Family.findById(familyId);
 
-    if (req.user._id === check.family_admin) {
-      Family.findByIdAndDelete(familyId);
+    if(!check) {
+      return res.json({
+        message: "No family was found",
+      })
+    }
+
+    if (check.family_admin.includes(req.user._id.toString())) {
+      await Family.findByIdAndDelete(familyId);
+      await User.findByIdAndUpdate(req.user._id, { family_id: null })
       res.json({
         message: "Family was successfully deleted",
       });
@@ -119,3 +126,34 @@ export const editFamily = async (req, res) => {
     });
   }
 };
+
+export const addMember = async (req, res) => {
+  const { firstName, lastName, age, dateOfBirth } = req.body;
+  const { familyId } = req.params;
+
+  if(firstName === "" || lastName === "" || age === "" || dateOfBirth === "") {
+    return res.status(400).json({
+      message: "Missing parameter(s)",
+    })
+  }
+
+  const newMember = {
+    firstName: firstName,
+    lastName: lastName,
+    age: age,
+    dateOfBirth: dateOfBirth
+  }
+
+  try{
+    await Family.findByIdAndUpdate(familyId, { $push: { members: newMember } });
+
+    res.json({
+      message: "Added user successfully",
+    })
+  } catch (err) {
+    res.status(500).json({
+      error: err.message,
+    })
+    console.log(err);
+  }
+}
