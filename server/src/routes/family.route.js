@@ -13,4 +13,6 @@ router.put("/edit/:familyId", controller.editFamily);
 
 router.post("/invite/:familyId", controller.addMember);
 
+router.post("/admin/create/:familyId", controller.adminAddMember);
+
 export default router;

@@ -109,7 +109,7 @@ export const editFamily = async (req, res) => {
   try {
     const check = await Family.findById(familyId);
 
-    if (req.user._id === check.family_admin) {
+    if (check.family_admin.includes(req.user._id.toString())) {
       await Family.findByIdAndUpdate(familyId, updateData);
 
       res.json({
@@ -127,22 +127,63 @@ export const editFamily = async (req, res) => {
   }
 };
 
-export const addMember = async (req, res) => {
-  const { firstName, lastName, age, dateOfBirth } = req.body;
+export const adminAddMember = async (req, res) => {
+  const { name, birthday, email } = req.body;
   const { familyId } = req.params;
 
-  if(firstName === "" || lastName === "" || age === "" || dateOfBirth === "") {
+  if (name === ""|| birthday === "" || email === "") {
+    return res.status(400).json({
+      message: "Missing parameter(s)",
+    })
+  }
+  if (req.isAuthenticated()) {
+    try {
+    const check = await Family.findById(familyId);
+
+    const newMember = {
+      name: name,
+      birthday: birthday,
+      email: email,
+    }
+
+    if (check.family_admin.includes(req.user._id.toString())) {
+      await Family.findByIdAndUpdate(familyId, { $push: { members: newMember } })
+
+      res.status(201).json({
+        message: "Member was added successfully",
+      })
+    } else {
+      res.status(401).json({
+        message: "You are unauthorized to add member",
+      })
+    }
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      })
+    }
+  } else {
+    res.status(401).json({
+      message: "Log in to view this page"
+    })
+  }
+}
+
+export const addMember = async (req, res) => {
+  const { name, birthday, email } = req.body;
+  const { familyId } = req.params;
+
+  if (name === ""|| birthday === "" || email === "") {
     return res.status(400).json({
       message: "Missing parameter(s)",
     })
   }
 
-  const newMember = {
-    firstName: firstName,
-    lastName: lastName,
-    age: age,
-    dateOfBirth: dateOfBirth
-  }
+   const newMember = {
+      name: name,
+      birthday: birthday,
+      email: email,
+    }
 
   try{
     await Family.findByIdAndUpdate(familyId, { $push: { members: newMember } });

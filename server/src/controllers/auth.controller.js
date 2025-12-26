@@ -12,7 +12,7 @@ export const logOut = (req, res) => {
     }
 
     req.session.destroy();
-    res.redirect(`${FRONTEND_URL}/dashboard`);
+    res.redirect(FRONTEND_URL);
   });
 };
 

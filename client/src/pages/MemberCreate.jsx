@@ -5,10 +5,9 @@ import { useNavigate } from "react-router-dom";
 
 const MemberCreate = () => {
   const [data, setData] = useState({
-    firstName: "",
-    lastName: "",
-    age: "",
-    dateOfBirth: ""
+    name: "",
+    birthday: "",
+    email: "",
   });
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -22,6 +21,7 @@ const MemberCreate = () => {
     try{
       const response = await axios.post(`${API_URL}/family/invite/${familyId}`, data)
       console.log(response.data);
+      navigate("/dashboard");
     } catch (err) {
       console.error(`Failed to add member: ${err}`);
       setFailed(true);
@@ -29,13 +29,12 @@ const MemberCreate = () => {
   }
   
   return (
-    <div>
+    <div className="bg-gray-800 min-h-dvh text-white">
       <div>
         <form onSubmit={addMember}>
-          <input type="text" placeholder="First Name" value={data.firstName} onChange={(e) => setData({...data, firstName: e.target.value})} required />
-          <input type="text" placeholder="Last Name" value={data.lastName} onChange={(e) => setData({...data, lastName: e.target.value})} required />
-          <input type="number" placeholder="Age" value={data.age} onChange={(e) => setData({...data, age: e.target.value})} required />
-          <input type="date" placeholder="Date of Birth" value={data.dateOfBirth} onChange={(e) => setData({...data, dateOfBirth: e.target.value})} required />
+          <input type="text" placeholder="Name" value={data.name} onChange={(e) => setData({...data, name: e.target.value})} required />
+          <input type="date" placeholder="Date of Birth" value={data.birthday} onChange={(e) => setData({...data, birthday: e.target.value})} required />
+          <input type="email" placeholder="Email" value={data.email} onChange={(e) => setData({...data, email: e.target.value})} required />
           <button type="submit">{loading ? "Creating" : "Create"}</button>
           <button type="button">Back</button>
           {failed && <p>Failed creating member</p>}

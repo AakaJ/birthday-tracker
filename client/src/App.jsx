@@ -4,6 +4,7 @@ import Dashboard from "./pages/Dashboard";
 import Management from "./pages/Management";
 import FamilyCreate from "./pages/FamilyCreate";
 import MemberCreate from "./pages/MemberCreate";
+import AdminMemberCreate from "./pages/AdminMemberCreate";
 
 const App = () => {
   return (
@@ -14,6 +15,7 @@ const App = () => {
         <Route path="/management" element={<Management />} />
         <Route path="/create" element={<FamilyCreate />} />
         <Route path="/invite/:familyId" element={<MemberCreate />} />
+        <Route path="/admin/member/create" element={<AdminMemberCreate />} />
       </Routes>
     </Router>
   )

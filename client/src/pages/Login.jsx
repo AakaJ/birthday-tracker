@@ -7,14 +7,15 @@ const Login = () => {
   const navigate = useNavigate();
   const API_URL = import.meta.env.VITE_API_URL;
 
+  if(!loading && user) {
+    navigate("/dashboard");
+  }
+
   return (
     <div className="bg-gray-900 min-h-dvh text-white/80">
       {loading ?
         <BarLoader width={100} color="#fff" />
         :
-        !failed && user ?
-          navigate("/dashboard")
-          :
           <div className="flex">
             <div className="flex-1 border-r-gray-500 border-r min-h-dvh flex flex-col justify-center bg-linear-to-tl from-gray-900 to-blue-900/50">
               <h1 className="text-4xl ml-5">Fambir</h1>

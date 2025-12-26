@@ -6,6 +6,7 @@ import googleAuth from "./routes/auth.route.js";
 import session from "express-session";
 import familyRouter from "./routes/family.route.js";
 import passport from "passport";
+import birthdayRouter from "./routes/birthdays.route.js";
 dotenv.config({
   quiet: true,
 });
@@ -36,7 +37,8 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use("/auth/google", googleAuth);
-app.use("/family", familyRouter)
+app.use("/family", familyRouter);
+app.use("/birthdays", birthdayRouter);
 
 mongoose
   .connect(process.env.MONGODB_CONNECTION_URI)

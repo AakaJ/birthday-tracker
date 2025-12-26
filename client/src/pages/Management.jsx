@@ -9,8 +9,8 @@ import axios from "axios";
 const Management = () => {
     const { family, loading, failed } = useFamily();
     const { user } = useAuth();
-    const navigate = useNavigate();
     const API_URL = import.meta.env.VITE_API_URL;
+    const navigate = useNavigate();
 
     const deleteFamily = async () => {
         try{
@@ -25,27 +25,26 @@ const Management = () => {
     }
   
     return (
-        <div className="bg-gray-800 text-white min-h-dvh">
-            <div className="flex">
-                <Navbar />
-                <div className="flex justify-center items-center">
-                    {loading ?
-                        <BarLoader width={100} color="#fff" />
-                        :
-                        !failed && family ?
+        <div className="flex bg-gray-800 text-white">
+            <Navbar />
+            <div className="min-h-dvh">
+                {loading ? 
+                    <BarLoader width={100} color="#fff" />
+                    :
+                    !family ?
+                        <div className="flex items-center justify-center">
                             <div>
-                                <button onClick={deleteFamily}>Delete current family</button>
+                                <h1>No family found.</h1>
+                                <p>Create one here: <a href="/create" className="underline">Create</a></p>
                             </div>
-                            :
-                            <div className=" justify-center items-center">
-                                <div className="w-75 border border-gray-500 flex-1">
-                                    <p>No family found</p>
-                                    <button onClick={() => navigate("/create")}>Create one</button>
-                                </div>
-                            </div>
-                    }
-                    {failed && <p>Something went wrong...</p>}
-                </div>
+                        </div>
+                        :
+                        <div>
+                            <button onClick={deleteFamily}>Delete current family</button>
+                            <button onClick={() => navigate("/admin/member/create")}>Add Members</button>
+                        </div>
+                }
+                {failed && <p>Failed loading family</p>}
             </div>
         </div>
     )

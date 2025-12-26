@@ -8,10 +8,9 @@ const FamilySchema = new mongoose.Schema(
     },
 
     members: [{
-      firstName: String,
-      lastName: String,
-      age: String,
-      dateOfBirth: String
+      name: String,
+      birthday: Date,
+      email: String
     }],
 
     family_admin: {

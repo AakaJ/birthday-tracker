@@ -4,9 +4,10 @@ import { BarLoader } from "react-spinners";
 import Navbar from "../components/Navbar.jsx";
 import { useFamily } from "../hooks/useFamily.js";
 import { useState, useEffect } from "react";
+import { formatDate } from "../hooks/useFormatDate.js";
 
 const Dashboard = () => {
-  const { user, loading } = useAuth();
+  const { user, loading: userLoading } = useAuth();
   const { family, loading: famLoading } = useFamily();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
@@ -25,27 +26,40 @@ const Dashboard = () => {
   return (
     <div className="text-white bg-gray-800 min-h-dvh flex">
       <Navbar />
-      {loading ? (
+      {famLoading ? (
         <BarLoader width={100} color="#fff" />
       ) 
       : 
-      !family ?
+      !userLoading && !family ?
       <div>
-        <p>No family. Create one at family management</p>
+        <p>No family. Create one at <a href="/management" className="underline">Family Management</a></p>
       </div>
       :
-      !famLoading && family.members.length === 0 ? (
+      !userLoading && !famLoading && family.members.length === 0 ? (
         <div>
           <p>Add members to display the dashboard</p>
-          <button>Add member</button>
+          <button onClick={() => navigate("/admin/member/create")}>Add member</button>
           <div>
             <p>Or send a creation link to the person</p>
             <button onClick={handleCopy}>{copied ? "Copied" : "Copy"}</button>
           </div>
         </div>
       ) : (
-        <div>
-          <p>Dashboard</p>
+        <div className="p-5">
+          <h1 className="text-xl">Family</h1>
+          <h1 className="text-4xl">{family.family_name}</h1>
+          <p>Origin: {family.origin}</p>
+          <div>
+            <h2 className="text-2xl">Members:</h2>
+            <div className="flex gap-2.5 overflow-x-scroll w-200 p-2.5 scrollbar-hide">
+              {family.members.map((member) => (
+                <div key={member._id} className="border border-gray-500 p-2.5 rounded-xl max-w-50 min-w-50">
+                  <h1 className="text-2xl">{member.name}</h1>
+                  <p>Date of Birth: {formatDate(member.birthday)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>
