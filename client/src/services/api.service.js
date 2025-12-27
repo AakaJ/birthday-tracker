@@ -23,3 +23,14 @@ export const fetchFamily = async () => {
         console.error(`Failed fetching family: ${err}`);
     }
 }
+
+export const getBirthdays = async () => {
+    try{
+        const response = await axios.get(`${API_URL}/birthdays/family`, {
+            withCredentials: true,
+        })
+        return response;
+    } catch (err) {
+        console.error(`Failed getting birthdays: ${err}`);
+    }
+}

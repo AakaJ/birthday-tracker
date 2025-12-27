@@ -21,32 +21,43 @@ const isBirthdayOnDate = (birthday, targetDate) => {
   );
 };
 
-// Check if birthday falls within a date range
+// FIXED: Check if birthday falls within a date range with proper date normalization
 const isBirthdayInRange = (birthday, startDate, endDate) => {
-  const startYear = startDate.getFullYear();
+  // Normalize start and end dates to midnight
+  const normalizedStart = new Date(startDate);
+  normalizedStart.setHours(0, 0, 0, 0);
+  
+  const normalizedEnd = new Date(endDate);
+  normalizedEnd.setHours(0, 0, 0, 0);
+  
+  const startYear = normalizedStart.getFullYear();
 
-  // Create birthday in the start year
+  // Create birthday in the start year at midnight
   let birthdayThisYear = new Date(
     startYear,
     birthday.getMonth(),
-    birthday.getDate()
+    birthday.getDate(),
+    0, 0, 0, 0  // Set to midnight
   );
 
   // If the birthday already passed this year, check next year
-  if (birthdayThisYear < startDate) {
+  if (birthdayThisYear < normalizedStart) {
     birthdayThisYear = new Date(
       startYear + 1,
       birthday.getMonth(),
-      birthday.getDate()
+      birthday.getDate(),
+      0, 0, 0, 0  // Set to midnight
     );
   }
 
-  return birthdayThisYear >= startDate && birthdayThisYear <= endDate;
+  return birthdayThisYear >= normalizedStart && birthdayThisYear <= normalizedEnd;
 };
 
+// FIXED: Set to midnight to avoid time comparison issues
 const getDaysFromNow = (days) => {
   const date = new Date();
   date.setDate(date.getDate() + days);
+  date.setHours(0, 0, 0, 0);  // Normalize to midnight
   return date;
 };
 
@@ -249,8 +260,8 @@ cron.schedule("0 0 * * *", async () => {
   }
 });
 
-// WEEKLY CHECK: Runs every Monday at 9am - sends reminder for upcoming birthdays
-cron.schedule("0 9 * * 1", async () => {
+// WEEKLY CHECK: Runs every Monday at midnight - sends reminder for upcoming birthdays
+cron.schedule("0 0 * * 1", async () => {
   console.log("Running weekly birthday reminder check...");
   
   try {
@@ -359,54 +370,59 @@ export const birthdayRange = async (req, res) => {
 
 export const specificFamilyBirthdays = async (req, res) => {
   try {
-    const { familyId } = req.params;
-    const family = await Family.findById(familyId);
+    if (req.isAuthenticated()) {
+        const family = await Family.findById(req.user.family_id);
 
-    if (!family) {
-      return res.status(404).json({
-        success: false,
-        error: "Family not found",
-      });
-    }
-
-    const today = getDaysFromNow(0);
-    const nextWeekRange = getDateRange(1, 7);
-
-    const birthdaysToday = [];
-    const birthdaysNextWeek = [];
-
-    for (const member of family.members || []) {
-      if (!member.birthday) continue;
-
-      if (isBirthdayOnDate(member.birthday, today)) {
-        birthdaysToday.push({
-          name: member.name,
-          email: member.email,
-          birthday: member.birthday,
+        if (!family) {
+        return res.status(404).json({
+            success: false,
+            error: "Family not found",
         });
-      }
+        }
 
-      if (
-        isBirthdayInRange(
-          member.birthday,
-          nextWeekRange.start,
-          nextWeekRange.end
-        )
-      ) {
-        birthdaysNextWeek.push({
-          name: member.name,
-          email: member.email,
-          birthday: member.birthday,
+        const today = getDaysFromNow(0);
+        const nextWeekRange = getDateRange(1, 7);
+
+        const birthdaysToday = [];
+        const birthdaysNextWeek = [];
+
+        for (const member of family.members || []) {
+        if (!member.birthday) continue;
+
+        if (isBirthdayOnDate(member.birthday, today)) {
+            birthdaysToday.push({
+            name: member.name,
+            email: member.email,
+            birthday: member.birthday,
+            });
+        }
+
+        if (
+            isBirthdayInRange(
+            member.birthday,
+            nextWeekRange.start,
+            nextWeekRange.end
+            )
+        ) {
+            birthdaysNextWeek.push({
+            name: member.name,
+            email: member.email,
+            birthday: member.birthday,
+            });
+        }
+        }
+
+        res.json({
+        success: true,
+        familyName: family.family_name,
+        today: birthdaysToday,
+        nextWeek: birthdaysNextWeek,
         });
-      }
+    } else {
+        res.status(401).json({
+            message: "Unauthorized",
+        })
     }
-
-    res.json({
-      success: true,
-      familyName: family.family_name,
-      birthdaysToday,
-      birthdaysNextWeek,
-    });
   } catch (err) {
     res.status(500).json({
       success: false,

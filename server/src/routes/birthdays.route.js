@@ -9,6 +9,6 @@ router.post("/check", controller.manualCheckBirthdays);
 
 router.get("/range", controller.birthdayRange);
 
-router.get("/family/:familyId", controller.specificFamilyBirthdays)
+router.get("/family", controller.specificFamilyBirthdays)
 
 export default router;

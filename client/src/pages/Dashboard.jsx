@@ -5,10 +5,12 @@ import Navbar from "../components/Navbar.jsx";
 import { useFamily } from "../hooks/useFamily.js";
 import { useState, useEffect } from "react";
 import { formatDate } from "../hooks/useFormatDate.js";
+import { useBirthdays } from "../hooks/useBirthdays.js";
 
 const Dashboard = () => {
   const { user, loading: userLoading } = useAuth();
   const { family, loading: famLoading } = useFamily();
+  const { today, nextWeek, loading: birthdayLoading } = useBirthdays();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
@@ -58,6 +60,40 @@ const Dashboard = () => {
                   <p>Date of Birth: {formatDate(member.birthday)}</p>
                 </div>
               ))}
+            </div>
+          </div>
+          <div>
+            <h1 className="text-2xl mb-2.5">Birthdays Today:</h1>
+            <div className="flex flex-wrap">
+              {birthdayLoading ?
+                <BarLoader width={100} color="#fff" />
+                :
+                !birthdayLoading && today.length === 0 || !today ?
+                  <p>No birthdays today. Check back soon!</p>
+                  :
+                  today.map((birthday) => (
+                    <div key={birthday.birthday} className="border border-gray-500 w-50 rounded-xl p-2.5">
+                      <h1 className="text-2xl">{birthday.name}</h1>
+                      <p>{formatDate(birthday.birthday)}</p>
+                    </div>
+                  ))
+              }
+            </div>
+            <h1 className="text-3xl mt-5 mb-2.5">Birthdays Next Week:</h1>
+            <div className="flex flex-wrap">
+              {birthdayLoading ?
+                <BarLoader width={100} color="#fff" />
+                :
+                !birthdayLoading && nextWeek.length === 0 || !nextWeek ?
+                  <p>No birthdays next week. Check back later!</p>
+                  :
+                  nextWeek.map((birthday) => (
+                    <div className="border border-gray-500 w-50 rounded-xl p-2.5">
+                      <h1 className="text-2xl">{birthday.name}</h1>
+                      <h1>{formatDate(birthday.birthday)}</h1>
+                    </div>
+                  ))
+              }
             </div>
           </div>
         </div>
