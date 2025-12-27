@@ -198,3 +198,33 @@ export const addMember = async (req, res) => {
     console.log(err);
   }
 }
+
+export const removeMember = async (req, res) => {
+  const { memberId } = req.params;
+  
+  if (req.isAuthenticated()) {
+    try {
+      const family = await Family.findById(req.user.family_id);
+
+      if (family.family_admin.includes(req.user._id.toString())) {
+            await Family.updateOne({ _id: family._id }, { $pull: { members: { _id: memberId } } });
+
+        res.json({
+          message: "Removed Member Successfully",
+        })
+      } else {
+        res.status(401).json({
+          message: "You are not allowed to remove members",
+        })
+      }
+    } catch (err) {
+      res.status(200).json({
+        error: err.message,
+      })
+    }
+  } else {
+    res.status(401).json({
+      message: "Unauthorized",
+    })
+  }
+}

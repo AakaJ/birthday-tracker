@@ -15,4 +15,6 @@ router.post("/invite/:familyId", controller.addMember);
 
 router.post("/admin/create/:familyId", controller.adminAddMember);
 
+router.delete("/remove/member/:memberId", controller.removeMember);
+
 export default router;
