@@ -8,7 +8,6 @@ import familyRouter from "./routes/family.route.js";
 import passport from "passport";
 import birthdayRouter from "./routes/birthdays.route.js";
 import InviteRouter from "./routes/invites.route.js";
-import Invite from "./schemas/inviteSchema.js";
 dotenv.config({
   quiet: true,
 });

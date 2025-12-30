@@ -8,6 +8,7 @@ import { formatDate } from "../hooks/useFormatDate.js";
 import { useBirthdays } from "../hooks/useBirthdays.js";
 
 const Dashboard = () => {
+  document.title = "Fambir | Dashboard"
   const { user, loading: userLoading } = useAuth();
   const { family, loading: famLoading } = useFamily();
   const { today, nextWeek, loading: birthdayLoading } = useBirthdays();
@@ -58,7 +59,7 @@ const Dashboard = () => {
             <p>Origin: {family.origin}</p>
             <div>
               <h2 className="text-2xl">Members:</h2>
-              <div className="flex gap-2.5 overflow-x-scroll w-200 p-2.5 scrollbar-hide">
+              <div className="flex gap-2.5 overflow-x-auto w-full p-2.5 scrollbar-hide">
                 {family.members.map((member) => (
                   <div key={member._id} className="border border-gray-500 p-2.5 rounded-xl max-w-50 min-w-50">
                     <h1 className="text-2xl">{member.name}</h1>
@@ -68,7 +69,7 @@ const Dashboard = () => {
               </div>
             </div>
             <div>
-              <h1 className="text-2xl mb-2.5">Birthdays Today:</h1>
+              <h1 className="text-3xl mb-2.5">Birthdays Today:</h1>
               <div className="flex flex-wrap gap-2.5">
                 {birthdayLoading ?
                   <BarLoader width={100} color="#fff" />
@@ -84,7 +85,7 @@ const Dashboard = () => {
                     ))
                 }
               </div>
-              <h1 className="text-3xl mt-5 mb-2.5">Birthdays This Week:</h1>
+              <h1 className="text-2xl mt-5 mb-2.5">Birthdays This Week:</h1>
               <div className="flex flex-wrap gap-2.5">
                 {birthdayLoading ?
                   <BarLoader width={100} color="#fff" />

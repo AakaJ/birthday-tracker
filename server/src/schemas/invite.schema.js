@@ -14,7 +14,8 @@ const InviteSchema = new mongoose.Schema(
             required: true,
         },
         createdBy: {
-            type: String,
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
             required: true,
         },
         createdAt: {
@@ -38,6 +39,6 @@ const InviteSchema = new mongoose.Schema(
 
 InviteSchema.index({ expiresAt: 1, used: 1 });
 
-const Invite = InviteSchema.model("Invite", InviteSchema);
+const Invite = mongoose.model("Invite", InviteSchema);
 
 export default Invite;

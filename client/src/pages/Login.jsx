@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BarLoader } from "react-spinners";
 
 const Login = () => {
+  document.title = "Fambir | Login";
   const { user, loading, failed } = useAuth();
   const navigate = useNavigate();
   const API_URL = import.meta.env.VITE_API_URL;

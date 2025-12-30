@@ -9,7 +9,7 @@ const Navbar = () => {
     const { user, loading, failed } = useAuth();
     const navigate = useNavigate();
 
-    if(!user && !loading) {
+    if(!loading && !user) {
         navigate("/");
     }
   
