@@ -26,6 +26,7 @@ const Login = () => {
               <div className="border border-gray-500 p-2.5 rounded-xl bg-gray-950">
                 <h1 className="text-center text-3xl mb-5 ">Log in</h1>
                 <button onClick={() => navigate(`${API_URL}/auth/google`)} className="border border-blue-500 bg-blue-500/10 hover:bg-blue-500/20 transition-all w-85 h-12.5 rounded-xl cursor-pointer">Authenticate with google</button>
+                <p className="text-center text-gray-400 mt-2.5">We use cookies to keep you logged in.</p>
               </div>
             </div>
           </div>
