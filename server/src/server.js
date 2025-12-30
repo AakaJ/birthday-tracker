@@ -8,6 +8,7 @@ import familyRouter from "./routes/family.route.js";
 import passport from "passport";
 import birthdayRouter from "./routes/birthdays.route.js";
 import InviteRouter from "./routes/invites.route.js";
+import SettingsRouter from "./routes/settings.routes.js";
 dotenv.config({
   quiet: true,
 });
@@ -41,6 +42,7 @@ app.use("/auth/google", googleAuth);
 app.use("/family", familyRouter);
 app.use("/birthdays", birthdayRouter);
 app.use("/api", InviteRouter)
+app.use("/settings", SettingsRouter)
 
 mongoose
   .connect(process.env.MONGODB_CONNECTION_URI)

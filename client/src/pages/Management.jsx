@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { BarLoader } from "react-spinners";
 import axios from "axios";
+import { Trash2, UserPlus, UserMinus, Link2, AlertTriangle, ArrowLeft } from 'lucide-react';
 
 const Management = () => {
     document.title = "Fambir | Family Management"
@@ -99,74 +100,204 @@ const Management = () => {
     }
   
     return (
-        <div className="flex bg-gray-800 text-white">
-            <Navbar />
-            <div className="min-h-dvh w-full relative">
-                {loading ? 
-                    <BarLoader width={100} color="#fff" />
-                    :
-                    !family ?
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                            <div className="border border-gray-500 p-2.5 rounded-xl">
-                                <h1 className="text-xl">No family found.</h1>
-                                <p>Create one!</p>
-                                <button onClick={() => navigate("/create")} className="w-50 h-12.5 bg-blue-500/10 hover:bg-blue-500/20 rounded-xl border-blue-500 border transition-all cursor-pointer">Create</button>
-                            </div>
-                        </div>
-                        :
-                        <div className="flex gap-2.5 p-2.5">
-                            <button onClick={handleDeleteClick} className="bg-red-500/10 hover:bg-red-500/20 w-50 h-12.5 rounded-xl border-red-500 border transition-all cursor-pointer">Delete Current Family</button>
-                            <button onClick={() => navigate("/admin/member/create")} className="bg-blue-500/10 hover:bg-blue-500/20 transition-all w-50 h-12.5 rounded-xl border border-blue-500 cursor-pointer">Add Members</button>
-                            <button onClick={handleRemoveMemberClick} className="bg-red-500/10 hover:bg-red-500/20 transition-all w-50 h-12.5 rounded-xl border border-red-500 cursor-pointer">Remove Members</button>
-                            <button onClick={handleGenerateInviteClick} className="bg-yellow-500/10 hover:bg-yellow-500/20 transition-all w-50 h-12.5 rounded-xl border border-yellow-500 cursor-pointer">Generate Invite</button>
-                        </div>
-                }
-                {removeMemberClick && !loading && family.members.length !== 0 && family?.members &&
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-                        <div className="border border-gray-500 bg-gray-900 p-6 rounded-xl max-w-md w-full flex flex-col max-h-100">
-                            <h1 className="text-2xl mb-4">Remove members:</h1>
-                            <div className="flex flex-col gap-2 mb-4 overflow-y-auto scrollbar-hide">
-                                {family.members.map((member) => (
-                                    <div className="flex justify-between items-center" key={member._id}>
-                                        <h1 className="text-xl">{member.name}</h1>
-                                        <button onClick={() => removeMember(member._id)} className="bg-red-500/10 hover:bg-red-500/20 rounded-xl p-2.5 border border-red-500 transition-all cursor-pointer">Remove</button>
-                                    </div>
-                                ))}
-                            </div>
-                            <button onClick={handleRemoveMemberClick} className="self-end text-gray-400 mt-auto cursor-pointer">Back</button>
-                        </div>
-                    </div>
-                }
-                {deleteClick &&
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-                        <div className="border border-gray-500 bg-gray-900 p-6 rounded-xl max-w-md">
-                            <h1 className="text-xl mb-2">Are you sure you want to delete this family?</h1>
-                            <p className="mb-4">This decision is permanent!</p>
-                            <div className="flex gap-3">
-                                <button onClick={deleteFamily} className="flex-1 h-12 bg-red-500/10 hover:bg-red-500/20 transition-all cursor-pointer border border-red-500 rounded-xl">Delete</button>
-                                <button onClick={handleDeleteClick} className="flex-1 h-12 bg-blue-500/10 hover:bg-blue-500/20 transition-all cursor-pointer border border-blue-500 rounded-xl">Back</button>
-                            </div>
-                        </div>
-                    </div>
-                }
-                {generateInviteClick &&
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-                        <div className="border border-gray-500 bg-gray-900 p-6 rounded-xl max-w-md">
-                            <h1>Generated Invite Link</h1>
-                            <p>This link is a one-time use invite.</p>
-                            <p>It has been copied to your clipboard.</p>
-                            <p>Invite Link:</p>
-                            <div className="p-2.5 border border-gray-500 rounded-xl overflow-x-auto scrollbar-hide mb-2.5">
-                                <p>{invite.inviteLink}</p>
-                            </div>
-                            <p>Expires At: {formatDate(invite.expiresAt)}</p>
-                            <button onClick={handleGenerateInviteClick} className="border border-red-500 bg-red-500/10 hover:bg-red-500/20 rounded-xl p-2.5 w-50 cursor-pointer">Back</button>
-                        </div>
-                    </div>
-                }
-                {failed && <p>Failed loading family</p>}
+        <div className="flex bg-gray-950 text-white min-h-screen relative overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute top-20 right-20 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute bottom-20 left-20 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+      
+      <Navbar />
+      <div className="min-h-screen flex-1 relative z-10">
+        {loading ? (
+          <div className="flex items-center justify-center min-h-screen">
+            <BarLoader width={100} color="#fff" />
+          </div>
+        ) : !family ? (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="bg-gray-900/90 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl shadow-2xl text-center">
+              <h1 className="text-3xl font-bold mb-2">No family found</h1>
+              <p className="text-gray-500 mb-6">Create one to get started!</p>
+              <button 
+                onClick={() => navigate("/create")} 
+                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 h-14 rounded-xl border-0 transition-all font-medium shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2"
+              >
+                <UserPlus className="w-5 h-5" />
+                Create Family
+              </button>
             </div>
-        </div>
+          </div>
+        ) : (
+          <div className="p-8">
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold mb-2">Family Management</h1>
+              <p className="text-gray-500">Manage your family members and settings</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <button 
+                onClick={handleDeleteClick} 
+                className="bg-gray-900/90 backdrop-blur-xl border border-red-600/50 hover:bg-red-900/20 h-32 rounded-2xl transition-all p-6 flex flex-col items-start justify-between group"
+              >
+                <div className="w-12 h-12 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Trash2 className="w-6 h-6 text-red-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-semibold">Delete Family</h2>
+                  <p className="text-sm text-gray-500">Remove current family</p>
+                </div>
+              </button>
+
+              <button 
+                onClick={() => navigate("/admin/member/create")} 
+                className="bg-gray-900/90 backdrop-blur-xl border border-blue-600/50 hover:bg-blue-900/20 h-32 rounded-2xl transition-all p-6 flex flex-col items-start justify-between group"
+              >
+                <div className="w-12 h-12 bg-blue-500/10 border border-blue-500/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <UserPlus className="w-6 h-6 text-blue-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-semibold">Add Members</h2>
+                  <p className="text-sm text-gray-500">Invite new family members</p>
+                </div>
+              </button>
+
+              <button 
+                onClick={handleRemoveMemberClick} 
+                className="bg-gray-900/90 backdrop-blur-xl border border-red-600/50 hover:bg-red-900/20 h-32 rounded-2xl transition-all p-6 flex flex-col items-start justify-between group"
+              >
+                <div className="w-12 h-12 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <UserMinus className="w-6 h-6 text-red-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-semibold">Remove Members</h2>
+                  <p className="text-sm text-gray-500">Manage family members</p>
+                </div>
+              </button>
+
+              <button 
+                onClick={handleGenerateInviteClick} 
+                className="bg-gray-900/90 backdrop-blur-xl border border-yellow-600/50 hover:bg-yellow-900/20 h-32 rounded-2xl transition-all p-6 flex flex-col items-start justify-between group"
+              >
+                <div className="w-12 h-12 bg-yellow-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Link2 className="w-6 h-6 text-yellow-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-semibold">Generate Invite</h2>
+                  <p className="text-sm text-gray-500">Create invite link</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Remove Member Modal */}
+        {removeMemberClick && !loading && family.members.length !== 0 && family?.members && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-gray-900/95 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl max-w-md w-full flex flex-col max-h-96 shadow-2xl">
+              <div className="flex items-center gap-3 mb-6">
+                <UserMinus className="w-8 h-8 text-red-400" />
+                <h1 className="text-3xl font-bold">Remove Members</h1>
+              </div>
+              <div className="flex flex-col gap-3 mb-6 overflow-y-auto">
+                {family.members.map((member) => (
+                  <div className="flex justify-between items-center bg-gray-800/50 p-4 rounded-xl border border-gray-700" key={member._id}>
+                    <h1 className="text-lg font-medium">{member.name}</h1>
+                    <button 
+                      onClick={() => removeMember(member._id)} 
+                      className="bg-red-500/10 hover:bg-red-500/20 rounded-xl px-4 py-2 border border-red-500/50 transition-all flex items-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button 
+                onClick={handleRemoveMemberClick} 
+                className="bg-gray-800/50 hover:bg-gray-800 border border-gray-800 h-12 rounded-xl transition-all flex items-center justify-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Delete Family Modal */}
+        {deleteClick && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-gray-900/95 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl max-w-md shadow-2xl">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center justify-center">
+                  <AlertTriangle className="w-6 h-6 text-red-400" />
+                </div>
+                <h1 className="text-2xl font-bold">Delete Family?</h1>
+              </div>
+              <p className="text-gray-400 mb-6">This decision is permanent and cannot be undone!</p>
+              <div className="flex gap-3">
+                <button 
+                  onClick={deleteFamily} 
+                  className="flex-1 h-12 bg-red-600 hover:bg-red-700 transition-all border-0 rounded-xl font-medium flex items-center justify-center gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+                <button 
+                  onClick={handleDeleteClick} 
+                  className="flex-1 h-12 bg-gray-800/50 hover:bg-gray-800 transition-all border border-gray-800 rounded-xl font-medium"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Generate Invite Modal */}
+        {generateInviteClick && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-gray-900/95 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl max-w-md w-full shadow-2xl">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-yellow-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-center">
+                  <Link2 className="w-6 h-6 text-yellow-400" />
+                </div>
+                <h1 className="text-2xl font-bold">Invite Link Generated</h1>
+              </div>
+              <p className="text-gray-400 mb-2">This link is a one-time use invite.</p>
+              <p className="text-green-400 mb-4 text-sm">✓ Copied to clipboard</p>
+              
+              <div className="mb-4">
+                <p className="text-sm text-gray-500 mb-2">Invite Link:</p>
+                <div className="p-4 bg-gray-800/50 border border-gray-700 rounded-xl overflow-x-auto">
+                  <p className="text-sm text-blue-400 break-all">{invite.inviteLink}</p>
+                </div>
+              </div>
+              
+              <div className="mb-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
+                <p className="text-sm text-gray-400">
+                  <span className="font-semibold text-yellow-400">Expires:</span> {formatDate(invite.expiresAt)}
+                </p>
+              </div>
+              
+              <button 
+                onClick={handleGenerateInviteClick} 
+                className="w-full bg-gray-800/50 hover:bg-gray-800 border border-gray-800 h-12 rounded-xl transition-all flex items-center justify-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back
+              </button>
+            </div>
+          </div>
+        )}
+
+        {failed && (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="bg-red-900/20 border border-red-500/50 p-6 rounded-2xl text-center">
+              <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-3" />
+              <p className="text-red-400 font-medium">Failed loading family</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
     )
 }
 
