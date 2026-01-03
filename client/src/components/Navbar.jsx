@@ -11,20 +11,22 @@ const Navbar = () => {
     const navigate = useNavigate();
 
     if(!loading && !user) {
-        navigate("/");
+      navigate("/")
     }
   
     return (
-        <nav className="min-h-screen border-r w-72 border-gray-800 bg-gray-950 flex flex-col">
-      <div className="p-6 flex-1">
-        {/* Logo */}
+        <nav className="w-72 bg-gray-950 border-r border-gray-800 h-screen sticky top-0 flex flex-col">
+      {/* Top Section - Logo */}
+      <div className="flex-shrink-0 p-6">
         <Link to="/dashboard" className="block mb-16">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
             Fambir
           </h1>
         </Link>
+      </div>
 
-        {/* Navigation Links */}
+      {/* Middle Section - Navigation Links */}
+      <div className="flex-1 overflow-y-auto px-6">
         <div className="flex flex-col gap-3">
           <NavLink 
             to="/dashboard" 
@@ -64,26 +66,30 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* User Profile Section */}
-      {loading ? (
-        <BarLoader width={100} color="#fff" />
-      ) : (
-        <div className="border-t border-gray-800 p-6">
-          <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800 p-4 rounded-2xl">
-            <div className="flex items-center gap-3 mb-3">
-              {user?.avatar && (
-                <img 
-                  src={user.avatar} 
-                  alt="User avatar"
-                  className="w-12 h-12 rounded-full ring-2 ring-purple-500/50" 
-                />
-              )}
-              <h1 className="text-xl font-semibold text-white">{user.username}</h1>
-            </div>
-            <LogoutButton />
+      {/* Bottom Section - User Profile - Always visible */}
+      <div className="flex-shrink-0">
+        {loading ? (
+          <div className="p-6 border-t border-gray-800">
+            <BarLoader width={100} color="#fff" />
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="p-6 border-t border-gray-800">
+            <div className="bg-gray-900/50 backdrop-blur-xl border border-gray-800 p-4 rounded-2xl">
+              <div className="flex items-center gap-3 mb-3">
+                {user?.avatar && (
+                  <img 
+                    src={user.avatar} 
+                    alt="User avatar"
+                    className="w-12 h-12 rounded-full ring-2 ring-purple-500/50" 
+                  />
+                )}
+                <h1 className="text-xl font-semibold text-white">{user.username}</h1>
+              </div>
+              <LogoutButton />
+            </div>
+          </div>
+        )}
+      </div>
     </nav>
     )
 }
