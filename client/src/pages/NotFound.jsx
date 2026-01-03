@@ -4,6 +4,7 @@ import { Home, SearchX, ArrowLeft } from 'lucide-react';
 import { useNavigate } from "react-router-dom";
 
 const NotFound = () => {
+    document.title = "Fambir | Error 404. Page Not Found";
     const { user } = useAuth();
     const navigate = useNavigate();
     
