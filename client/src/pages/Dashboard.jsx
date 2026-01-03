@@ -93,7 +93,7 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="p-8 relative z-10">
-            {/* Header Section */}
+            {!userLoading && !famLoading &&
             <div className="mb-12 bg-gray-900/90 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl shadow-xl">
               <div className="flex items-center gap-3 mb-2">
                 <Users className="w-8 h-8 text-purple-400" />
@@ -107,7 +107,7 @@ const Dashboard = () => {
                 <p>Origin: {family.origin}</p>
               </div>
             </div>
-
+            }
             {/* Members Section */}
             <div className="mb-12">
               <div className="text-3xl font-bold mb-6 flex items-center justify-between">
@@ -143,7 +143,6 @@ const Dashboard = () => {
                 ))}
               </div>
             </div>
-
             {/* Birthdays Today Section */}
             <div className="mb-12">
               <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
@@ -201,7 +200,7 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
-          </div>
+          </div>  
         )}
       </div>
       {memberListClick && (
