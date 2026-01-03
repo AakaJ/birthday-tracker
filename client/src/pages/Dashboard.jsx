@@ -125,7 +125,8 @@ const Dashboard = () => {
                 </button>
               </div>
               <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
-                {family.members.map((member, index) => (
+                {!userLoading && !famLoading &&
+                family.members.map((member, index) => (
                   <div 
                     key={member._id} 
                     className="bg-gray-900/90 backdrop-blur-xl border border-gray-800 p-6 rounded-2xl min-w-64 hover:bg-gray-800/90 transition-all duration-300"
@@ -140,7 +141,8 @@ const Dashboard = () => {
                       {formatDate(member.birthday)}
                     </p>
                   </div>
-                ))}
+                ))
+                }
               </div>
             </div>
             {/* Birthdays Today Section */}
