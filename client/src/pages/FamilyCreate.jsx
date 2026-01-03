@@ -37,8 +37,6 @@ const FamilyCreate = () => {
       {/* Animated background elements */}
       <div className="absolute top-20 right-20 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse" />
       <div className="absolute bottom-20 left-20 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-      
-      {!user && navigate("/")}
       <Navbar />
       <div className="relative flex-1 flex items-center justify-center p-8">
         {loading ? (
