@@ -25,7 +25,6 @@ const AdminMemberCreate = () => {
             const response = await axios.post(`${API_URL}/family/admin/create/${user.family_id}`, data, {
                 withCredentials: true
             })
-            console.log(response.data);
         } catch (err) {
             console.error(`Failed creating member: ${err}`);
             setFailed(true);

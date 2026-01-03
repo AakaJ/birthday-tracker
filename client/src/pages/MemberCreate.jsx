@@ -34,7 +34,6 @@ const MemberCreate = () => {
     try {
       const response = await axios.get(`${API_URL}/api/invites/${token}`);
       setInviteData(response.data);
-      console.log(response.data);
     } catch (err) {
       console.error(`Failed fetching invite info: ${err}`);
     }
@@ -44,7 +43,6 @@ const MemberCreate = () => {
     e.preventDefault();
     try {
       const response = await axios.post(`${API_URL}/api/invites/${token}/accept`, data);
-      console.log(response.data);
       navigate("/invite/accept")
     } catch (err) {
       console.error(`Failed accepting invite: ${err}`);

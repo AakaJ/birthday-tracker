@@ -24,7 +24,6 @@ const Management = () => {
             const response = await axios.delete(`${API_URL}/family/delete/${family._id}`, {
                 withCredentials: true
             });
-            console.log(response.data);
             window.location.reload();
         } catch (err) {
             console.error(`Failed deleting family: ${err}`);
@@ -62,7 +61,6 @@ const Management = () => {
                 const response = await axios.get(`${API_URL}/api/families/${family._id}/invites`, {
                     withCredentials: true
                 });
-                console.log(response.data);
                 setInvite(response.data);
                 handleCopy(response.data.inviteLink);
             } catch (err) {
@@ -76,7 +74,6 @@ const Management = () => {
             const response = await axios.delete(`${API_URL}/family/remove/member/${memberId}`, {
                 withCredentials: true
             });
-            console.log(response.data);
             window.location.reload();
         } catch (err) {
             console.error(`Failed removing member: ${err}`);

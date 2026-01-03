@@ -10,7 +10,6 @@ export const useFamily = () => {
         try{
             const response = await fetchFamily();
             setFamily(response.data.family);
-            console.log(response.data);
         } catch (err) {
             setFailed(true);
             setFamily(null);

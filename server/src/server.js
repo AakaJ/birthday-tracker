@@ -44,6 +44,10 @@ app.use("/birthdays", birthdayRouter);
 app.use("/api", InviteRouter)
 app.use("/settings", SettingsRouter)
 
+app.get("/health", (req, res) => {
+  res.status(200).send("OK");
+})
+
 mongoose
   .connect(process.env.MONGODB_CONNECTION_URI)
   .then(() => {

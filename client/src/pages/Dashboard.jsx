@@ -6,7 +6,7 @@ import { useFamily } from "../hooks/useFamily.js";
 import { useState } from "react";
 import { formatDate } from "../hooks/useFormatDate.js";
 import { useBirthdays } from "../hooks/useBirthdays.js";
-import { Users, Cake, Calendar, Sparkles } from 'lucide-react'
+import { Users, Cake, Calendar, Sparkles, X, ChevronRight } from 'lucide-react'
 import axios from "axios";
 
 const Dashboard = () => {
@@ -17,13 +17,13 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const API_URL = import.meta.env.VITE_API_URL;
+  const [memberListClick, setMemberListClick] = useState(false);
 
   const generateInvite = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/families/${family._id}/invites`, {
         withCredentials: true,
       })
-      console.log(response.data);
       handleCopy(response.data.inviteLink);
     } catch (err) {
       console.error(`Failed to generate invite: ${err}`)
@@ -39,6 +39,14 @@ const Dashboard = () => {
       console.error("Failed to copy:", err);
     }
   };
+
+  const handleMemberListClick = () => {
+    if (memberListClick) {
+      setMemberListClick(false);
+    } else {
+      setMemberListClick(true);
+    }
+  }
 
   return (
     <div className="text-white bg-gray-950 min-h-screen flex">
@@ -102,10 +110,20 @@ const Dashboard = () => {
 
             {/* Members Section */}
             <div className="mb-12">
-              <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
-                <Users className="w-8 h-8 text-blue-400" />
-                Family Members
-              </h2>
+              <div className="text-3xl font-bold mb-6 flex items-center justify-between">
+                <h2 className="flex gap-3">
+                  <Users className="w-8 h-8 text-blue-400" />
+                  Family Members
+                </h2>
+                <button 
+                  onClick={handleMemberListClick} 
+                  className="bg-gray-900/90 backdrop-blur-xl border border-gray-800 hover:border-purple-500/50 px-6 py-3 rounded-xl transition-all flex items-center gap-3 group hover:bg-gray-800/90"
+                >
+                  <Users className="w-5 h-5 text-purple-400" />
+                  <span className="text-lg font-medium">See Member List</span>
+                  <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-purple-400 group-hover:translate-x-1 transition-all" />
+                </button>
+              </div>
               <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
                 {family.members.map((member, index) => (
                   <div 
@@ -186,6 +204,87 @@ const Dashboard = () => {
           </div>
         )}
       </div>
+      {memberListClick && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-gray-900/95 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl max-w-2xl w-full shadow-2xl max-h-[80vh] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6 flex-shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center justify-center">
+                  <Users className="w-6 h-6 text-purple-400" />
+                </div>
+                <h1 className="text-3xl font-bold">Family Members</h1>
+              </div>
+              <button 
+                onClick={() => setMemberListClick(false)}
+                className="w-10 h-10 bg-gray-800/50 hover:bg-gray-800 border border-gray-800 rounded-xl flex items-center justify-center transition-all"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Loading State */}
+            {famLoading ? (
+              <div className="flex items-center justify-center py-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+              </div>
+            ) : !family || !family.members || family.members.length === 0 ? (
+              // No Members State
+              <div className="flex flex-col items-center justify-center py-20">
+                <div className="w-16 h-16 bg-gray-800/50 border border-gray-700 rounded-full flex items-center justify-center mb-4">
+                  <Users className="w-8 h-8 text-gray-500" />
+                </div>
+                <p className="text-gray-500 text-lg">No members yet</p>
+              </div>
+            ) : (
+              <>
+                {/* Member Count */}
+                <div className="mb-4 flex-shrink-0">
+                  <p className="text-gray-400">
+                    {family.members.length} {family.members.length === 1 ? 'member' : 'members'} in total
+                  </p>
+                </div>
+
+                {/* Members List - Scrollable */}
+                <div className="flex flex-col gap-3 overflow-y-auto custom-scrollbar flex-1">
+                  {family.members.map((member) => (
+                    <div 
+                      key={member._id} 
+                      className="bg-gray-800/50 border border-gray-700 p-5 rounded-2xl hover:bg-gray-800 transition-all group"
+                    >
+                      <div className="flex items-center gap-4">
+                        {/* Avatar */}
+                        <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform">
+                          {member.name.charAt(0)}
+                        </div>
+                        
+                        {/* Member Info */}
+                        <div className="flex-1">
+                          <h2 className="text-xl font-semibold mb-1">{member.name}</h2>
+                          <div className="flex items-center gap-2 text-gray-400">
+                            <Cake className="w-4 h-4" />
+                            <p className="text-sm">{formatDate(member.birthday)}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Footer */}
+            <div className="mt-6 pt-6 border-t border-gray-800 flex-shrink-0">
+              <button 
+                onClick={() => setMemberListClick(false)}
+                className="w-full bg-gray-800/50 hover:bg-gray-800 border border-gray-800 h-12 rounded-xl transition-all font-medium"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

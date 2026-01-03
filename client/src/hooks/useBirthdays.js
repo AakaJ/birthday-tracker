@@ -12,7 +12,6 @@ export const useBirthdays = () => {
             const response = await getBirthdays();
             setToday(response.data.today);
             setNextWeek(response.data.nextWeek);
-            console.log(response.data);
         } catch (err) {
             setFailed(true);
             setToday([]);
