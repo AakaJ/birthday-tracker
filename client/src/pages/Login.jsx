@@ -9,10 +9,6 @@ const Login = () => {
   const navigate = useNavigate();
   const API_URL = import.meta.env.VITE_API_URL;
 
-  if(!loading && user) {
-    navigate("/dashboard");
-  }
-
   return (
     <div className="bg-gray-950 min-h-screen text-white relative overflow-hidden">
       {/* Animated background elements */}

@@ -10,9 +10,11 @@ const Navbar = () => {
     const { user, loading, failed } = useAuth();
     const navigate = useNavigate();
 
+    /*
     if(!loading && !user) {
       navigate("/")
     }
+    */
   
     return (
         <nav className="w-72 bg-gray-950 border-r border-gray-800 h-screen sticky top-0 flex flex-col">

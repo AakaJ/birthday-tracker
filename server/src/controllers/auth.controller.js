@@ -34,5 +34,5 @@ export const failure = (req, res) => {
 };
 
 export const redirect = (req, res) => {
-  res.redirect(FRONTEND_URL);
+  res.redirect(`${FRONTEND_URL}/dashboard`);
 };
