@@ -196,7 +196,7 @@ const Management = () => {
                 <UserMinus className="w-8 h-8 text-red-400" />
                 <h1 className="text-3xl font-bold">Remove Members</h1>
               </div>
-              <div className="flex flex-col gap-3 mb-6 overflow-y-auto">
+              <div className="flex flex-col gap-3 mb-6 overflow-y-auto custom-scrollbar">
                 {family.members.map((member) => (
                   <div className="flex justify-between items-center bg-gray-800/50 p-4 rounded-xl border border-gray-700" key={member._id}>
                     <h1 className="text-lg font-medium">{member.name}</h1>

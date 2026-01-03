@@ -28,9 +28,7 @@ export const profile = (req, res) => {
 };
 
 export const failure = (req, res) => {
-  res.status(500).json({
-    message: "Login failure",
-  });
+  res.redirect(`${FRONTEND_URL}/login/failure`);
 };
 
 export const redirect = (req, res) => {

@@ -7,6 +7,8 @@ import MemberCreate from "./pages/MemberCreate";
 import AdminMemberCreate from "./pages/AdminMemberCreate";
 import InviteAccept from "./pages/InviteAccept";
 import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
+import LoginFailure from "./pages/LoginFailure";
 
 const App = () => {
   return (
@@ -20,6 +22,8 @@ const App = () => {
         <Route path="/admin/member/create" element={<AdminMemberCreate />} />
         <Route path="/invite/accept" element={<InviteAccept />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/login/failure" element={<LoginFailure />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   )

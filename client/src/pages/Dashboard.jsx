@@ -3,10 +3,11 @@ import { useAuth } from "../hooks/useAuth.js";
 import { BarLoader } from "react-spinners";
 import Navbar from "../components/Navbar.jsx";
 import { useFamily } from "../hooks/useFamily.js";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { formatDate } from "../hooks/useFormatDate.js";
 import { useBirthdays } from "../hooks/useBirthdays.js";
-import { Users, Cake, Plus, Copy, CheckCircle2, Calendar, Sparkles } from 'lucide-react'
+import { Users, Cake, Calendar, Sparkles } from 'lucide-react'
+import axios from "axios";
 
 const Dashboard = () => {
   document.title = "Fambir | Dashboard"
@@ -16,10 +17,23 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL;
+  const API_URL = import.meta.env.VITE_API_URL;
 
-  const handleCopy = async () => {
+  const generateInvite = async () => {
     try {
-      await navigator.clipboard.writeText(`${FRONTEND_URL}/invite/${family._id}`);
+      const response = await axios.get(`${API_URL}/api/families/${family._id}/invites`, {
+        withCredentials: true,
+      })
+      console.log(response.data);
+      handleCopy(response.data.inviteLink);
+    } catch (err) {
+      console.error(`Failed to generate invite: ${err}`)
+    }
+  }
+
+  const handleCopy = async (inviteLink) => {
+    try {
+      await navigator.clipboard.writeText(inviteLink);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000); // Reset after 2 seconds
     } catch (err) {
@@ -56,7 +70,7 @@ const Dashboard = () => {
               </button>
               <div className="pt-4 border-t border-gray-800">
                 <p className="text-sm text-gray-500 mb-3 text-center">Or send a creation link</p>
-                <button onClick={handleCopy} className="w-full bg-gray-800/50 hover:bg-gray-800 border border-yellow-600/50 h-14 rounded-xl transition-all font-medium flex items-center justify-center gap-2">
+                <button onClick={generateInvite} className="w-full bg-gray-800/50 hover:bg-gray-800 border border-yellow-600/50 h-14 rounded-xl transition-all font-medium flex items-center justify-center gap-2">
                   {copied ? (
                     <>
                       <span className="text-green-400">Copied!</span>
@@ -93,7 +107,7 @@ const Dashboard = () => {
                 <Users className="w-8 h-8 text-blue-400" />
                 Family Members
               </h2>
-              <div className="flex gap-4 overflow-x-auto pb-4">
+              <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
                 {family.members.map((member, index) => (
                   <div 
                     key={member._id} 
