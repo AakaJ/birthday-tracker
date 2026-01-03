@@ -67,7 +67,7 @@ const Dashboard = () => {
               <p className="text-lg">No family. Create one at <a href="/management" className="text-purple-400 hover:text-purple-300 underline transition-colors">Family Management</a></p>
             </div>
           </div>
-        ) : !userLoading && !famLoading && family && !family.members && family.members.length === 0 ? (
+        ) : !userLoading && !famLoading && family && family.members?.length === 0 ? (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md px-4">
             <div className="bg-gray-900/90 backdrop-blur-xl border border-gray-800 p-8 rounded-3xl shadow-2xl transform transition-transform duration-300">
               <Users className="w-16 h-16 mx-auto mb-6 text-purple-400" />
