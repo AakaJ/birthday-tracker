@@ -284,15 +284,6 @@ const Management = () => {
             </div>
           </div>
         )}
-
-        {failed && (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="bg-red-900/20 border border-red-500/50 p-6 rounded-2xl text-center">
-              <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-              <p className="text-red-400 font-medium">Failed loading family</p>
-            </div>
-          </div>
-        )}
       </div>
     </div>
     )

@@ -11,10 +11,10 @@ router.delete("/delete/:familyId", controller.deleteFamily);
 
 router.put("/edit/:familyId", controller.editFamily);
 
-router.post("/invite/:familyId", controller.addMember);
-
 router.post("/admin/create/:familyId", controller.adminAddMember);
 
 router.delete("/remove/member/:memberId", controller.removeMember);
+
+router.post("/create/sub-family", controller.createSubFamily);
 
 export default router;

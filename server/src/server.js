@@ -29,9 +29,9 @@ app.use(
     saveUninitialized: false,
     secret: process.env.EXPRESS_SECRET,
     cookie: {
-      secure: true,
+      secure: process.env.NODE_ENV === "production" ? true : false,
       httpOnly: true,
-      sameSite: "none",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     },
   })
@@ -42,8 +42,8 @@ app.use(passport.session());
 app.use("/auth/google", googleAuth);
 app.use("/family", familyRouter);
 app.use("/birthdays", birthdayRouter);
-app.use("/api", InviteRouter)
-app.use("/settings", SettingsRouter)
+app.use("/api", InviteRouter);
+app.use("/settings", SettingsRouter);
 
 app.get("/health", (req, res) => {
   res.status(200).send("OK");
