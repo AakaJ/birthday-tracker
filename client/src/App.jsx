@@ -9,6 +9,8 @@ import InviteAccept from "./pages/InviteAccept";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import LoginFailure from "./pages/LoginFailure";
+import SubFamilyCreate from "./pages/SubFamilyCreate";
+import ViewSubFamilies from "./pages/ViewSubFamilies";
 
 const App = () => {
   return (
@@ -23,7 +25,9 @@ const App = () => {
         <Route path="/invite/accept" element={<InviteAccept />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/login/failure" element={<LoginFailure />} />
+        <Route path="/create/sub-family" element={<SubFamilyCreate />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/sub-family/view" element={<ViewSubFamilies />} />
       </Routes>
     </Router>
   )

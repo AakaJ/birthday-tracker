@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
-import { UserPlus, User, Calendar, Mail, ArrowLeft, AlertCircle } from 'lucide-react';
+import { UserPlus, User, Calendar, Mail, ArrowLeft, AlertCircle, Layers } from 'lucide-react';
+import { useFamily } from "../hooks/useFamily.js";
 
 const AdminMemberCreate = () => {
     const navigate = useNavigate();
@@ -11,18 +12,25 @@ const AdminMemberCreate = () => {
         name: "",
         birthday: "",
         email: "",
+        subFamilyId: null
     })
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
     const API_URL = import.meta.env.VITE_API_URL;
     const { user } = useAuth();
+    const { family, loading: famLoading } = useFamily();
 
     const createMember = async (e) => {
         e.preventDefault();
         setLoading(true);
         setFailed(false);
+
+        if (data.subFamilyId === "") {
+          setData(prevData => ({...prevData, subFamilyId: null}));
+        }
+
         try{
-            const response = await axios.post(`${API_URL}/family/admin/create/${user.family_id}`, data, {
+            await axios.post(`${API_URL}/family/admin/create/${user.family_id}`, data, {
                 withCredentials: true
             })
         } catch (err) {
@@ -100,6 +108,30 @@ const AdminMemberCreate = () => {
                   className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
                 />
               </div>
+              {/*Sub familiy choices*/}
+              <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
+                    <Layers className="w-4 h-4" />
+                    Parent Sub-Family (Optional)
+                  </label>
+                  {!famLoading && family.sub_family?.length === 0 ? (
+                    <div className="bg-gray-800/50 border border-gray-700 p-4 rounded-xl text-gray-500 text-sm">
+                      No sub-families available to choose from
+                    </div>
+                  ) : (
+                    !famLoading &&
+                      <select 
+                        onChange={(e) => setData({...data, parentSubFamilyId: e.target.value})}
+                        className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
+                      >
+                        <option value="">None</option>
+                        {family.sub_family.map((subFamily) => (
+                          <option key={subFamily._id} value={subFamily._id}>{subFamily.name}</option>
+                        ))}
+                      </select>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* Error Message */}
@@ -131,7 +163,6 @@ const AdminMemberCreate = () => {
           </div>
         </div>
       </div>
-    </div>
     )
 }
 
