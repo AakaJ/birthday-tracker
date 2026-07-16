@@ -20,6 +20,8 @@ const corsOptions = {
 const app = express();
 const PORT = process.env.PORT || 8080;
 
+const isProd = process.env.PRODUCTION === true;
+
 app.use(express.json());
 app.use(cors(corsOptions));
 app.set("trust proxy", 1);
@@ -29,9 +31,9 @@ app.use(
     saveUninitialized: false,
     secret: process.env.EXPRESS_SECRET,
     cookie: {
-      secure: true,
+      secure: isProd,
       httpOnly: true,
-      sameSite: "none",
+      sameSite: isProd ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     },
   })
