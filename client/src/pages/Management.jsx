@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { BarLoader } from "react-spinners";
 import axios from "axios";
-import { Trash2, UserPlus, UserMinus, Link2, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Trash2, UserPlus, UserMinus, Link2, AlertTriangle, ArrowLeft, Layers } from 'lucide-react';
 
 const Management = () => {
     document.title = "Fambir | Family Management"
@@ -21,7 +21,7 @@ const Management = () => {
 
     const deleteFamily = async () => {
         try{
-            const response = await axios.delete(`${API_URL}/family/delete/${family._id}`, {
+            await axios.delete(`${API_URL}/family/delete/${family._id}`, {
                 withCredentials: true
             });
             window.location.reload();
@@ -181,6 +181,18 @@ const Management = () => {
                   <p className="text-sm text-gray-500">Create invite link</p>
                 </div>
               </button>
+              <button 
+                onClick={() => navigate("/create/sub-family")} 
+                className="bg-gray-900/90 backdrop-blur-xl border border-green-600/50 hover:bg-green-900/20 h-32 rounded-2xl transition-all p-6 flex flex-col items-start justify-between group"
+              >
+                <div className="w-12 h-12 bg-green-500/10 border border-green-500/30 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Layers className="w-6 h-6 text-green-400" />
+                </div>
+                <div className="text-left">
+                  <h2 className="text-xl font-semibold">Create Sub-Families</h2>
+                  <p className="text-sm text-gray-500">Make a tree of families</p>
+                </div>
+              </button>
             </div>
           </div>
         )}
@@ -281,15 +293,6 @@ const Management = () => {
                 <ArrowLeft className="w-4 h-4" />
                 Back
               </button>
-            </div>
-          </div>
-        )}
-
-        {failed && (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="bg-red-900/20 border border-red-500/50 p-6 rounded-2xl text-center">
-              <AlertTriangle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-              <p className="text-red-400 font-medium">Failed loading family</p>
             </div>
           </div>
         )}

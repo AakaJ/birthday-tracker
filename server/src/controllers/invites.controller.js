@@ -82,7 +82,7 @@ export const inviteDetails = async (req, res) => {
 export const inviteAccept = async (req, res) => {
   try {
     const { token } = req.params;
-    const { name, email, birthday } = req.body;
+    const { name, email, birthday, subFamilyId } = req.body;
 
     // Use findOneAndUpdate with atomic operation to prevent race conditions
     const invite = await Invite.findOneAndUpdate(
@@ -123,7 +123,8 @@ export const inviteAccept = async (req, res) => {
           members: {
             name,
             email,
-            birthday: new Date(birthday)
+            birthday: new Date(birthday),
+            subFamilyId
           }
         }
       }
