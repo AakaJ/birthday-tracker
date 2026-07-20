@@ -44,8 +44,8 @@ app.use(passport.session());
 app.use("/auth/google", googleAuth);
 app.use("/family", familyRouter);
 app.use("/birthdays", birthdayRouter);
-app.use("/api", InviteRouter)
-app.use("/settings", SettingsRouter)
+app.use("/api", InviteRouter);
+app.use("/settings", SettingsRouter);
 
 app.get("/health", (req, res) => {
   res.status(200).send("OK");
