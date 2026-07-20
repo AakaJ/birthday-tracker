@@ -43,6 +43,13 @@ const AdminMemberCreate = () => {
             }
         }
     }
+
+    const flattenSubFamilyTree = (subFamilies, depth = 0) => {
+      return subFamilies.flatMap((sf) => [
+        { _id: sf._id, name: sf.name, depth },
+        ...flattenSubFamilyTree(sf.sub_family || [], depth + 1),
+      ])
+    }
   
     return (
         <div className="flex bg-gray-950 min-h-screen text-white relative overflow-hidden">
@@ -120,13 +127,16 @@ const AdminMemberCreate = () => {
                     </div>
                   ) : (
                     !famLoading &&
-                      <select 
-                        onChange={(e) => setData({...data, parentSubFamilyId: e.target.value})}
+                      <select
+                        onChange={(e) => setData({ ...data, subFamilyId: e.target.value })}
                         className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
                       >
                         <option value="">None</option>
-                        {family.sub_family.map((subFamily) => (
-                          <option key={subFamily._id} value={subFamily._id}>{subFamily.name}</option>
+                        {flattenSubFamilyTree(family.sub_family).map((subFamily) => (
+                          <option key={subFamily._id} value={subFamily._id}>
+                            {"— ".repeat(subFamily.depth)}
+                            {subFamily.name}
+                          </option>
                         ))}
                       </select>
                   )}

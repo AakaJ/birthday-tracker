@@ -46,6 +46,13 @@ const SubFamilyCreate = () => {
             }
         }
     }
+
+    const flattenSubFamilyTree = (subFamilies, depth = 0) => {
+      return subFamilies.flatMap((sf) => [
+        { _id: sf._id, name: sf.name, depth },
+        ...flattenSubFamilyTree(sf.sub_family || [], depth + 1),
+      ])
+    }
   
     return (
         <div className="flex min-h-screen bg-gray-950 text-white relative overflow-hidden">
@@ -129,15 +136,18 @@ const SubFamilyCreate = () => {
                       No sub-families available to choose from
                     </div>
                   ) : (
-                    <select 
-                      onChange={(e) => setData({...data, parentSubFamilyId: e.target.value})}
-                      className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
-                    >
-                      <option value="">None</option>
-                      {family.sub_family.map((subFamily) => (
-                        <option key={subFamily._id} value={subFamily._id}>{subFamily.name}</option>
-                      ))}
-                    </select>
+                    <select
+                        onChange={(e) => setData({ ...data, subFamilyId: e.target.value })}
+                        className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
+                      >
+                        <option value="">None</option>
+                        {flattenSubFamilyTree(family.sub_family).map((subFamily) => (
+                          <option key={subFamily._id} value={subFamily._id}>
+                            {"— ".repeat(subFamily.depth)}
+                            {subFamily.name}
+                          </option>
+                        ))}
+                      </select>
                   )}
                 </div>
               </div>

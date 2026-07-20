@@ -29,9 +29,9 @@ app.use(
     saveUninitialized: false,
     secret: process.env.EXPRESS_SECRET,
     cookie: {
-      secure: process.env.NODE_ENV === "production" ? true : false,
+      secure: process.env.PRODUCTION,
       httpOnly: true,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      sameSite: process.env.PRODUCTION ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000,
     },
   })

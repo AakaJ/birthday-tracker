@@ -12,20 +12,19 @@ export const getFamily = async (req, res) => {
 
       const buildFamilyTree = (subFamilies, members, parentId = null) => {
         return subFamilies
-          .filter(sf => String(sf.parentId) === String(parentId))
-          .map(sf => ({
+          .filter((sf) => String(sf.parentId) === String(parentId))
+          .map((sf) => ({
             _id: sf._id,
             name: sf.name,
             origin: sf.origin,
 
             members: members.filter(
-              m => String(m.subFamilyId) === String(sf._id)
+              (m) => String(m.subFamilyId) === String(sf._id),
             ),
 
-
             sub_family: buildFamilyTree(subFamilies, members, sf._id),
-          }))
-      }
+          }));
+      };
 
       const response = {
         _id: family._id,
@@ -33,13 +32,13 @@ export const getFamily = async (req, res) => {
         origin: family.origin,
         family_admin: family.family_admin,
 
-        members: family.members.filter(m => !m.subFamilyId),
+        members: family.members.filter((m) => !m.subFamilyId),
 
-        sub_family: buildFamilyTree(family.sub_family, family.members)
-      }
+        sub_family: buildFamilyTree(family.sub_family, family.members),
+      };
 
       res.json({
-        family: response
+        family: response,
       });
     } else {
       res.status(401).json({ message: "Unauthorized" });
@@ -48,6 +47,7 @@ export const getFamily = async (req, res) => {
     res.status(500).json({
       error: err.message,
     });
+    console.log(err.message);
   }
 };
 
@@ -93,15 +93,15 @@ export const deleteFamily = async (req, res) => {
   try {
     const check = await Family.findById(familyId);
 
-    if(!check) {
+    if (!check) {
       return res.json({
         message: "No family was found",
-      })
+      });
     }
 
     if (check.family_admin.includes(req.user._id.toString())) {
       await Family.findByIdAndDelete(familyId);
-      await User.findByIdAndUpdate(req.user._id, { family_id: null })
+      await User.findByIdAndUpdate(req.user._id, { family_id: null });
       res.json({
         message: "Family was successfully deleted",
       });
@@ -160,19 +160,20 @@ export const editFamily = async (req, res) => {
 export const adminAddMember = async (req, res) => {
   const { name, birthday, email, subFamilyId } = req.body;
 
+  console.log(subFamilyId);
+
   if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
 
       if (!family) {
         return res.status(404).json({ message: "Family not found" });
-      };
+      }
 
       if (family.family_admin.includes(req.user._id.toString())) {
-
         if (subFamilyId) {
           const subFamilyExists = family.sub_family.some(
-            sf => String(sf._id) === subFamilyId
+            (sf) => String(sf._id) === subFamilyId,
           );
 
           if (!subFamilyExists) {
@@ -183,14 +184,14 @@ export const adminAddMember = async (req, res) => {
             name,
             birthday,
             email,
-            subFamilyId
-          })
+            subFamilyId,
+          });
         } else {
           family.members.push({
             name,
             birthday,
-            email
-          })
+            email,
+          });
         }
 
         await family.save();
@@ -202,7 +203,7 @@ export const adminAddMember = async (req, res) => {
   } else {
     res.status(401).json({ message: "Unauthorized" });
   }
-}
+};
 
 export const addMember = async (req, res) => {
   const { name, birthday, email, subFamilyId } = req.body;
@@ -211,9 +212,9 @@ export const addMember = async (req, res) => {
 
     if (!family) {
       return res.status(404).json({ message: "Family not found" });
-    };
+    }
     const subFamilyExists = family.sub_family.some(
-      sf => String(sf._id) === subFamilyId
+      (sf) => String(sf._id) === subFamilyId,
     );
 
     if (!subFamilyExists) {
@@ -224,8 +225,8 @@ export const addMember = async (req, res) => {
       name,
       birthday,
       email,
-      subFamilyId
-    })
+      subFamilyId,
+    });
 
     await family.save();
 
@@ -233,11 +234,11 @@ export const addMember = async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
-}
+};
 
 export const removeMember = async (req, res) => {
   const { memberId } = req.params;
-  
+
   if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
@@ -248,58 +249,72 @@ export const removeMember = async (req, res) => {
 
         res.json({
           message: "Removed Member Successfully",
-        })
+        });
       } else {
         res.status(401).json({
           message: "You are not allowed to remove members",
-        })
+        });
       }
     } catch (err) {
       res.status(200).json({
         error: err.message,
-      })
+      });
     }
   } else {
     res.status(401).json({
       message: "Unauthorized",
-    })
+    });
   }
-}
+};
 
 export const createSubFamily = async (req, res) => {
   const { name, origin, parentSubFamilyId } = req.body;
+
+  console.log(parentSubFamilyId);
 
   if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
 
-      if (family.family_admin.includes(req.user._id.toString())) {
-        if (parentSubFamilyId) {
-          const parentExists = family.sub_family.some(
-            sf => String(sf._id) === parentSubFamilyId
-          );
-          if (!parentExists) {
-            return res.status(404).json({ message: "No Sub Family Found" });
-          }
+      if (!family) {
+        return res.status(404).json({ message: "Family not found" });
+      }
 
-          family.sub_family.push({
-            name,
-            origin,
-            parentId: parentSubFamilyId
-          });
-        } else {
-          family.sub_family.push({
-            name,
-            origin
-          })
+      const isAdmin = family.family_admin.some(
+        (adminId) => String(adminId) === req.user._id.toString(),
+      );
+
+      if (!isAdmin) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      if (parentSubFamilyId) {
+        const parentExists = family.sub_family.some(
+          (sf) => String(sf._id) === parentSubFamilyId,
+        );
+        if (!parentExists) {
+          return res.status(404).json({ message: "No Sub Family Found" });
         }
 
-        await family.save();
+        family.sub_family.push({
+          name,
+          origin,
+          parentId: parentSubFamilyId,
+        });
+      } else {
+        family.sub_family.push({
+          name,
+          origin,
+        });
       }
+
+      await family.save();
+
+      res.status(200).json({ message: "Sub family created." });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
   } else {
     res.status(401).json({ message: "Unauthorized" });
   }
-}
+};

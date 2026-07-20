@@ -12,7 +12,7 @@ const SubFamilySchema = new mongoose.Schema(
     parentId: {
       type: mongoose.Schema.Types.ObjectId,
       default: null
-    }
+    },
   }
 );
 
@@ -35,7 +35,7 @@ const FamilySchema = new mongoose.Schema(
       ref: "User",
     },
 
-    sub_family: [SubFamilySchema],
+    sub_family: { type: [SubFamilySchema], default: [] },
 
     origin: {
       type: String,
