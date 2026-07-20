@@ -32,6 +32,11 @@ const UserSchema = new mongoose.Schema(
       ref: "Family",
       default: null,
     },
+
+    bio: {
+      type: String,
+      required: true,
+    }
   },
   {
     timestamps: true,

@@ -1,5 +1,5 @@
 import { useAuth }  from "../hooks/useAuth.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { BarLoader } from "react-spinners";
 import { Users, Calendar, Bell, Chrome } from 'lucide-react';
 
@@ -84,6 +84,8 @@ const Login = () => {
                   <Chrome className="w-5 h-5" />
                   Continue with Google
                 </button>
+
+                <Link to="/email" className="text-center">Log in to your existing family</Link>
                 
                 <div className="mt-6 pt-6 border-t border-gray-800">
                   <p className="text-center text-sm text-gray-500">

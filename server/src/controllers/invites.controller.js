@@ -2,6 +2,7 @@ import Family from '../schemas/family.schema.js';
 import Invite from '../schemas/invite.schema.js';
 import crypto from 'crypto';
 import dotenv from "dotenv";
+import Member from '../schemas/members.schema.js';
 dotenv.config({
     quiet: true
 })
@@ -25,7 +26,7 @@ export const generateInvite = async (req, res) => {
     }
 
     // Verify user is a family admin
-    if (!family.family_admin.some(adminId => adminId.toString() === userId.toString())) {
+    if (!family.family_admin.equals(req.user._id)) {
       return res.status(403).json({ error: 'Only family admins can create invites' });
     }
 
@@ -82,7 +83,7 @@ export const inviteDetails = async (req, res) => {
 export const inviteAccept = async (req, res) => {
   try {
     const { token } = req.params;
-    const { name, email, birthday, subFamilyId } = req.body;
+    const { name, email, birthday, subFamilyId, bio } = req.body;
 
     // Use findOneAndUpdate with atomic operation to prevent race conditions
     const invite = await Invite.findOneAndUpdate(
@@ -116,19 +117,35 @@ export const inviteAccept = async (req, res) => {
     }
 
     // Add user to family members array
-    await Family.findByIdAndUpdate(
-      invite.familyId._id,
-      {
-        $push: {
-          members: {
-            name,
-            email,
-            birthday: new Date(birthday),
-            subFamilyId
-          }
-        }
-      }
-    );
+    const family = await Family.findById(invite.familyId._id);
+
+    console.log("Passed family check");
+
+    if (subFamilyId) {
+      const member = await Member.create({
+      name,
+      email,
+      birthday,
+      familyId: subFamilyId,
+      bio
+    })
+
+    await family.members.push(member._id);
+    console.log("Created user with sub family")
+    } else {
+      const member = await Member.create({
+        name,
+        email,
+        birthday,
+        familyId: family._id,
+        bio
+      })
+
+      await family.members.push(member._id);
+      console.log("Created user without sub family")
+    }
+
+    family.save();
 
     res.json({
       success: true,
@@ -155,7 +172,7 @@ export const revokeInvite = async (req, res) => {
 
     // Verify user is a family admin
     const family = await Family.findById(invite.familyId);
-    if (!family.family_admin.some(adminId => adminId.toString() === userId.toString())) {
+    if (!family.family_admin.equals(req.user._id)) {
       return res.status(403).json({ error: 'Only family admins can revoke invites' });
     }
 
@@ -178,7 +195,7 @@ export const getFamilyInvites = async (req, res) => {
       return res.status(404).json({ error: 'Family not found' });
     }
     
-    if (!family.family_admin.some(adminId => adminId.toString() === userId.toString())) {
+    if (!family.family_admin.equals(req.user._id)) {
       return res.status(403).json({ error: 'Only family admins can view invites' });
     }
 

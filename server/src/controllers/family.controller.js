@@ -98,7 +98,7 @@ export const deleteFamily = async (req, res) => {
       });
     }
 
-    if (check.family_admin.includes(req.user._id.toString())) {
+    if (check.family_admin.equals(req.user._id)) {
       await Family.findByIdAndDelete(familyId);
       await User.findByIdAndUpdate(req.user._id, { family_id: null });
       res.json({
@@ -138,7 +138,7 @@ export const editFamily = async (req, res) => {
   try {
     const check = await Family.findById(familyId);
 
-    if (check.family_admin.includes(req.user._id.toString())) {
+    if (check.family_admin.equals(req.user._id)) {
       await Family.findByIdAndUpdate(familyId, updateData);
 
       res.json({
@@ -157,7 +157,7 @@ export const editFamily = async (req, res) => {
 };
 
 export const adminAddMember = async (req, res) => {
-  const { name, birthday, email, subFamilyId } = req.body;
+  const { name, birthday, email, subFamilyId, bio } = req.body;
 
   if (req.isAuthenticated()) {
     try {
@@ -167,7 +167,7 @@ export const adminAddMember = async (req, res) => {
         return res.status(404).json({ message: "Family not found" });
       }
 
-      if (family.family_admin.includes(req.user._id.toString())) {
+      if (family.family_admin.equals(req.user._id)) {
         if (subFamilyId) {
           const subFamilyExists = family.sub_family.some(
             (sf) => String(sf._id) === subFamilyId,
@@ -177,20 +177,24 @@ export const adminAddMember = async (req, res) => {
             return res.status(404).json({ message: "Sub Family not Found" });
           }
 
+          console.log("Passed sub family check");
           const member = await Member.create({
             name,
             birthday,
             email,
-            familyId: subFamilyId
+            familyId: subFamilyId,
+            bio
           })
 
           await family.members.push(member._id);
+
         } else {
           const member = await Member.create({
             name,
             birthday,
             email,
-            familyId: family._id
+            familyId: family._id,
+            bio
           });
 
           await family.members.push(member._id);
@@ -198,6 +202,8 @@ export const adminAddMember = async (req, res) => {
 
         await family.save();
         res.status(201).json({ message: "Member added successfully" });
+      } else {
+        res.status(403).json({ message: "Forbidden" });
       }
     } catch (err) {
       res.status(500).json({ error: err.message });
@@ -209,7 +215,7 @@ export const adminAddMember = async (req, res) => {
 };
 
 export const addMember = async (req, res) => {
-  const { name, birthday, email, subFamilyId } = req.body;
+  const { name, birthday, email, subFamilyId, bio } = req.body;
   try {
     const family = await Family.findById(req.user.family_id);
 
@@ -229,6 +235,7 @@ export const addMember = async (req, res) => {
       birthday,
       email,
       familyId: family._id,
+      bio,
     });
 
     await family.members.push(member._id);
@@ -246,7 +253,7 @@ export const removeMember = async (req, res) => {
     try {
       const family = await Family.findById(req.user.family_id);
 
-      if (family.family_admin.includes(req.user._id.toString())) {
+      if (family.family_admin.equals(req.user._id)) {
         const member = await Member.findByIdAndDelete(memberId);
 
         const index = family.members.findIndex(m => m.equals(member._id));

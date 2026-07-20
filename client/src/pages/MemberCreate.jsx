@@ -2,7 +2,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import { Users, User, Calendar, Mail, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Users, User, Calendar, Mail, Clock, CheckCircle, AlertCircle, BookOpen } from 'lucide-react';
 
 const MemberCreate = () => {
   document.title = "Fambir | Family Invite";
@@ -10,6 +10,7 @@ const MemberCreate = () => {
     name: "",
     birthday: "",
     email: "",
+    bio: "",
   });
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -139,6 +140,20 @@ const MemberCreate = () => {
                     placeholder="email@example.com" 
                     value={data.email} 
                     onChange={(e) => setData({...data, email: e.target.value})} 
+                    className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
+                  />
+                </div>
+                {/*Bio input*/}
+                <div>
+                  <label className="block text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4" />
+                    Bio
+                  </label>
+                  <input 
+                    type="text" 
+                    placeholder="Write something about yourself" 
+                    value={data.bio} 
+                    onChange={(e) => setData({...data, bio: e.target.value})} 
                     className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
                   />
                 </div>

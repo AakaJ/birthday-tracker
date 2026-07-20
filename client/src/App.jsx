@@ -11,6 +11,7 @@ import NotFound from "./pages/NotFound";
 import LoginFailure from "./pages/LoginFailure";
 import SubFamilyCreate from "./pages/SubFamilyCreate";
 import ViewSubFamilies from "./pages/ViewSubFamilies";
+import EmailLogin from "./pages/EmailLogin";
 
 const App = () => {
   return (
@@ -28,6 +29,7 @@ const App = () => {
         <Route path="/create/sub-family" element={<SubFamilyCreate />} />
         <Route path="*" element={<NotFound />} />
         <Route path="/sub-family/view" element={<ViewSubFamilies />} />
+        <Route path="/email" element={<EmailLogin />} />
       </Routes>
     </Router>
   )

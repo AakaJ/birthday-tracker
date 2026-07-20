@@ -10,6 +10,7 @@ const MemberSchema = new mongoose.Schema(
         email: {
             type: String,
             required: true,
+            unique: true,
         },
 
         birthday: {
@@ -25,6 +26,12 @@ const MemberSchema = new mongoose.Schema(
 
         familyId: {
             type: mongoose.Schema.Types.ObjectId,
+            ref: "Family",
+        },
+
+        bio: {
+            type: String,
+            required: true,
         }
     }
 )
