@@ -3,8 +3,48 @@ import Member from "../schemas/members.schema.js";
 import AuthCode from "../schemas/authCode.schema.js";
 import express from "express";
 import "../config/email.auth.js";
+import rateLimit from "express-rate-limit";
+import User from "../schemas/user.schema.js";
+import Family from "../schemas/family.schema.js";
+import { sendMail } from "../lib/mail.js";
 
 const router = express.Router();
+const requestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 5 });
+
+router.post("/request", requestLimiter, async (req, res) => {
+    const { email } = req.body;
+
+    const member = await Member.findOne({ email: email?.toLowerCase() });
+
+    if (!member) {
+        return res.json({ ok: true });
+    }
+
+    const family = await Family.findById(member.familyId).populate("family_admin", "username email");
+    if (!family) {
+        return res.json({ ok: true });
+    }
+
+    const admin = await User.findById(family.family_admin);
+    if (!admin) {
+        return res.json({ ok: true });
+    }
+
+    const code = crypto.randomInt(100000, 999999).toString();
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    await AuthCode.create({
+        memberId: member._id,
+        codeHash,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    });
+
+    await sendMail({
+        to: admin.email,
+        subject: `Login code for ${member.name}`,
+        text: `${member.name} is trying to log in. Their code ${code}\nExpires in 10 minutes.`,
+    })
+})
 
 router.post("/verify", async (req, res, next) => {
     const { email, code } = req.body;
