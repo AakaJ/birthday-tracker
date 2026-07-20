@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const MemberSchema = new mongoose.Schema(
     {
-        username: {
+        name: {
             type: String,
             required: true,
         },
@@ -12,10 +12,23 @@ const MemberSchema = new mongoose.Schema(
             required: true,
         },
 
+        birthday: {
+            type: Date,
+            required: true,
+        },
+
         avatarUrl: {
             type: String,
             default: "https://pfpstack.com/wp-content/uploads/2026/04/tiktok-default-pfp-7.jpg",
             required: true,
         },
+
+        familyId: {
+            type: mongoose.Schema.Types.ObjectId,
+        }
     }
 )
+
+const Member = mongoose.model("Member", MemberSchema);
+
+export default Member;

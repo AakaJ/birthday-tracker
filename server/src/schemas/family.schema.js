@@ -23,12 +23,10 @@ const FamilySchema = new mongoose.Schema(
       required: true,
     },
 
-    members: [{
-      name: String,
-      birthday: Date,
-      email: String,
-      subFamilyId: { type: mongoose.Schema.Types.ObjectId, default: null }
-    }],
+    members: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "Member",
+    },
 
     family_admin: {
       type: [mongoose.Schema.Types.ObjectId],

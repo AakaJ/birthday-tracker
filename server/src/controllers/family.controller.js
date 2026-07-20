@@ -1,10 +1,11 @@
 import User from "../schemas/user.schema.js";
 import Family from "../schemas/family.schema.js";
+import Member from "../schemas/members.schema.js";
 
 export const getFamily = async (req, res) => {
   try {
     if (req.isAuthenticated()) {
-      const family = await Family.findById(req.user.family_id).lean();
+      const family = await Family.findById(req.user.family_id).lean().populate("members", "name birthday")
 
       if (!family) {
         return res.status(404).json({ message: "No family found" });
@@ -31,9 +32,7 @@ export const getFamily = async (req, res) => {
         family_name: family.family_name,
         origin: family.origin,
         family_admin: family.family_admin,
-
-        members: family.members.filter((m) => !m.subFamilyId),
-
+        members: family.members,
         sub_family: buildFamilyTree(family.sub_family, family.members),
       };
 
@@ -160,8 +159,6 @@ export const editFamily = async (req, res) => {
 export const adminAddMember = async (req, res) => {
   const { name, birthday, email, subFamilyId } = req.body;
 
-  console.log(subFamilyId);
-
   if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
@@ -180,18 +177,23 @@ export const adminAddMember = async (req, res) => {
             return res.status(404).json({ message: "Sub Family not Found" });
           }
 
-          family.members.push({
+          const member = await Member.create({
             name,
             birthday,
             email,
-            subFamilyId,
-          });
+            familyId: subFamilyId
+          })
+
+          await family.members.push(member._id);
         } else {
-          family.members.push({
+          const member = await Member.create({
             name,
             birthday,
             email,
+            familyId: family._id
           });
+
+          await family.members.push(member._id);
         }
 
         await family.save();
@@ -199,6 +201,7 @@ export const adminAddMember = async (req, res) => {
       }
     } catch (err) {
       res.status(500).json({ error: err.message });
+      console.log(err.message);
     }
   } else {
     res.status(401).json({ message: "Unauthorized" });
@@ -221,14 +224,14 @@ export const addMember = async (req, res) => {
       return res.status(404).json({ message: "Sub Family not Found" });
     }
 
-    family.members.push({
+    const member = await Member.create({
       name,
       birthday,
       email,
-      subFamilyId,
+      familyId: family._id,
     });
 
-    await family.save();
+    await family.members.push(member._id);
 
     res.status(201).json({ message: "Member added successfully" });
   } catch (err) {
@@ -244,8 +247,12 @@ export const removeMember = async (req, res) => {
       const family = await Family.findById(req.user.family_id);
 
       if (family.family_admin.includes(req.user._id.toString())) {
-        family.members.id(memberId).deleteOne();
-        await family.save();
+        const member = await Member.findByIdAndDelete(memberId);
+
+        const index = family.members.findIndex(m => m.equals(member._id));
+        if (index !== -1) {
+          family.members.splice(index, 1);
+        }
 
         res.json({
           message: "Removed Member Successfully",
