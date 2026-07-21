@@ -123,10 +123,10 @@ export const inviteAccept = async (req, res) => {
 
     if (subFamilyId) {
       const member = await Member.create({
-      name,
+      username: name,
       email,
       birthday,
-      familyId: subFamilyId,
+      family_id: subFamilyId,
       bio
     })
 
@@ -134,10 +134,10 @@ export const inviteAccept = async (req, res) => {
     console.log("Created user with sub family")
     } else {
       const member = await Member.create({
-        name,
+        username: name,
         email,
         birthday,
-        familyId: family._id,
+        family_id: family._id,
         bio
       })
 

@@ -5,7 +5,7 @@ import Member from "../schemas/members.schema.js";
 export const getFamily = async (req, res) => {
   try {
     if (req.isAuthenticated()) {
-      const family = await Family.findById(req.user.family_id).lean().populate("members", "name birthday")
+      const family = await Family.findById(req.user.family_id).lean().populate("members", "username birthday")
 
       if (!family) {
         return res.status(404).json({ message: "No family found" });
@@ -179,10 +179,10 @@ export const adminAddMember = async (req, res) => {
 
           console.log("Passed sub family check");
           const member = await Member.create({
-            name,
+            username: name,
             birthday,
             email,
-            familyId: subFamilyId,
+            family_id: subFamilyId,
             bio
           })
 
@@ -190,10 +190,10 @@ export const adminAddMember = async (req, res) => {
 
         } else {
           const member = await Member.create({
-            name,
+            username: name,
             birthday,
             email,
-            familyId: family._id,
+            family_id: family._id,
             bio
           });
 
@@ -234,7 +234,7 @@ export const addMember = async (req, res) => {
       name,
       birthday,
       email,
-      familyId: family._id,
+      family_id: family._id,
       bio,
     });
 

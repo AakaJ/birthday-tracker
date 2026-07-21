@@ -24,8 +24,8 @@ router.post("/request", async (req, res) => {
         return res.json({ member: true });
     }
 
-    console.log("member.familyId:", member.familyId);
-    const family = await Family.findById(member.familyId).populate("family_admin", "username email");
+    console.log("member.familyId:", member.family_id);
+    const family = await Family.findById(member.family_id).populate("family_admin", "username email");
     console.log("family result:", family);
     if (!family) {
         return res.json({ family: true });

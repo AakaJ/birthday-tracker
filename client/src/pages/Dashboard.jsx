@@ -133,9 +133,9 @@ const Dashboard = () => {
                     style={{ animationDelay: `${index * 100}ms` }}
                   >
                     <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-2xl font-bold mb-4 shadow-lg">
-                      {member.name.charAt(0)}
+                      {member.username.charAt(0)}
                     </div>
-                    <h1 className="text-2xl font-semibold mb-2">{member.name}</h1>
+                    <h1 className="text-2xl font-semibold mb-2">{member.username}</h1>
                     <p className="text-gray-500 flex items-center gap-2">
                       <Cake className="w-4 h-4" />
                       {formatDate(member.birthday)}
@@ -256,12 +256,12 @@ const Dashboard = () => {
                       <div className="flex items-center gap-4">
                         {/* Avatar */}
                         <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 shadow-lg group-hover:scale-105 transition-transform">
-                          {member.name.charAt(0)}
+                          {member.username.charAt(0)}
                         </div>
                         
                         {/* Member Info */}
                         <div className="flex-1">
-                          <h2 className="text-xl font-semibold mb-1">{member.name}</h2>
+                          <h2 className="text-xl font-semibold mb-1">{member.username}</h2>
                           <div className="flex items-center gap-2 text-gray-400">
                             <Cake className="w-4 h-4" />
                             <p className="text-sm">{formatDate(member.birthday)}</p>
