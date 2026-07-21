@@ -37,6 +37,7 @@ export const useAuth = () => {
         try {
             const response = await checkLogIn();
             setUser(response.data.user);
+            console.log(response.data);
             setFailed(false);
         } catch (err) {
             setFailed(true);

@@ -2,7 +2,7 @@ import crypto from "crypto";
 import Member from "../schemas/members.schema.js";
 import AuthCode from "../schemas/authCode.schema.js";
 import express from "express";
-import "../config/email.auth.js";
+import "../config/google.auth.js";
 import rateLimit from "express-rate-limit";
 import User from "../schemas/user.schema.js";
 import Family from "../schemas/family.schema.js";
@@ -48,7 +48,7 @@ router.post("/request", async (req, res) => {
     });
 
     await sendMail({
-        to: admin.email,
+        to: email,
         subject: `Login code for ${member.name}`,
         text: `${member.name} is trying to log in. Their code ${code}\nExpires in 10 minutes.`,
     })
@@ -79,7 +79,7 @@ router.post("/verify", async (req, res, next) => {
     authCode.used = true;
     await authCode.save();
 
-    req.login(member, (err) => {
+    req.login({ ...member.toObject(), _type: "Member" }, (err) => {
         if (err) return next(err);
         res.json({ ok: true, name: member.name, email: member.email });
     })
