@@ -9,6 +9,7 @@ import passport from "passport";
 import birthdayRouter from "./routes/birthdays.route.js";
 import InviteRouter from "./routes/invites.route.js";
 import SettingsRouter from "./routes/settings.routes.js";
+import EmailRouter from "./routes/emailAuth.route.js";
 dotenv.config({
   quiet: true,
 });
@@ -46,10 +47,7 @@ app.use("/family", familyRouter);
 app.use("/birthdays", birthdayRouter);
 app.use("/api", InviteRouter);
 app.use("/settings", SettingsRouter);
-
-app.get("/health", (req, res) => {
-  res.status(200).send("OK");
-})
+app.use("/email", EmailRouter);
 
 mongoose
   .connect(process.env.MONGODB_CONNECTION_URI)

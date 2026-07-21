@@ -2,18 +2,21 @@ import passport from "passport";
 import { Strategy } from "passport-google-oauth20";
 import User from "../schemas/user.schema.js";
 import dotenv from "dotenv";
+import Member from "../schemas/members.schema.js";
 dotenv.config({
   quiet: true,
 });
 
 passport.serializeUser((user, done) => {
-  done(null, user._id);
+  done(null, { id: user._id, type: user._type });
 });
 
-passport.deserializeUser(async (id, done) => {
+passport.deserializeUser(async ({ id, type }, done) => {
   try {
-    const u = await User.findById(id);
-    done(null, u);
+    const Model = type === "User" ? User : Member;
+    const account = await Model.findById(id);
+    if (!account) return done(null, false);
+    done(null, { ...account.toObject(), _type: type });
   } catch (err) {
     done(err, null);
   }
@@ -31,7 +34,7 @@ passport.use(
         const user = await User.findOne({ provider_id: profile.id });
 
         if (user) {
-          return done(null, user);
+          return done(null, { ...user.toObject(), _type: "User" });
         }
 
         const newUser = await User.create({
@@ -42,7 +45,7 @@ passport.use(
           provider_id: profile.id,
         });
 
-        done(null, newUser);
+        done(null, { ...newUser.toObject(), _type: "User" });
       } catch (err) {
         done(err, null);
       }

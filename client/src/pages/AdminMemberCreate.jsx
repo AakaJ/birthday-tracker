@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../hooks/useAuth";
-import { UserPlus, User, Calendar, Mail, ArrowLeft, AlertCircle, Layers } from 'lucide-react';
+import { UserPlus, User, Calendar, Mail, ArrowLeft, AlertCircle, Layers, BookOpen } from 'lucide-react';
 import { useFamily } from "../hooks/useFamily.js";
 
 const AdminMemberCreate = () => {
@@ -12,7 +12,8 @@ const AdminMemberCreate = () => {
         name: "",
         birthday: "",
         email: "",
-        subFamilyId: null
+        subFamilyId: null,
+        bio: "",
     })
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -112,6 +113,20 @@ const AdminMemberCreate = () => {
                   value={data.email} 
                   onChange={(e) => setData({...data, email: e.target.value})} 
                   placeholder="email@example.com" 
+                  className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
+                />
+              </div>
+              {/*Bio input*/}
+              <div>
+                <label className="block text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4" />
+                  Bio
+                </label>
+                <input 
+                  type="text" 
+                  value={data.bio} 
+                  onChange={(e) => setData({...data, bio: e.target.value})} 
+                  placeholder="Write something about the person" 
                   className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
                 />
               </div>
