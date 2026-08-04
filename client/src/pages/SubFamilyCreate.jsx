@@ -124,32 +124,6 @@ const SubFamilyCreate = () => {
                     className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all placeholder:text-gray-600"
                   />
                 </div>
-
-                {/* Parent Sub-Family Select */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2 flex items-center gap-2">
-                    <Layers className="w-4 h-4" />
-                    Parent Sub-Family (Optional)
-                  </label>
-                  {family.sub_family?.length === 0 ? (
-                    <div className="bg-gray-800/50 border border-gray-700 p-4 rounded-xl text-gray-500 text-sm">
-                      No sub-families available to choose from
-                    </div>
-                  ) : (
-                    <select
-                        onChange={(e) => setData({ ...data, subFamilyId: e.target.value })}
-                        className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
-                      >
-                        <option value="">None</option>
-                        {flattenSubFamilyTree(family.sub_family).map((subFamily) => (
-                          <option key={subFamily._id} value={subFamily._id}>
-                            {"— ".repeat(subFamily.depth)}
-                            {subFamily.name}
-                          </option>
-                        ))}
-                      </select>
-                  )}
-                </div>
               </div>
 
               {/* Buttons */}

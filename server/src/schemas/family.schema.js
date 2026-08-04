@@ -1,21 +1,5 @@
 import mongoose from "mongoose";
 
-const SubFamilySchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-    },
-
-    origin: String,
-
-    parentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null
-    },
-  }
-);
-
 const FamilySchema = new mongoose.Schema(
   {
     family_name: {
@@ -33,7 +17,11 @@ const FamilySchema = new mongoose.Schema(
       ref: "User",
     },
 
-    sub_family: { type: [SubFamilySchema], default: [] },
+    sub_family: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "SubFamily",
+      default: [],
+    },
 
     origin: {
       type: String,

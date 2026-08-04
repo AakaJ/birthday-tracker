@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar";
@@ -17,9 +17,29 @@ const AdminMemberCreate = () => {
     })
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
+    const [subFamilies, setSubFamilies] = useState([]);
+    const [subFamLoading, setSubFamLoading] = useState(true);
     const API_URL = import.meta.env.VITE_API_URL;
     const { user } = useAuth();
     const { family, loading: famLoading } = useFamily();
+
+    const fetchSubFamilies = async () => {
+      try {
+        const response = await axios.get(`${API_URL}/family/sub-families`, {
+          withCredentials: true,
+        })
+        console.log(response.data);
+        setSubFamilies(response.data.subFamilies);
+      } catch (err) {
+        console.error(`Failed fetching sub families: ${err}`);
+      } finally {
+        setSubFamLoading(false);
+      }
+    }
+
+    useEffect(() => {
+      fetchSubFamilies();
+    }, [])
 
     const createMember = async (e) => {
         e.preventDefault();
@@ -43,13 +63,6 @@ const AdminMemberCreate = () => {
                 navigate("/dashboard");
             }
         }
-    }
-
-    const flattenSubFamilyTree = (subFamilies, depth = 0) => {
-      return subFamilies.flatMap((sf) => [
-        { _id: sf._id, name: sf.name, depth },
-        ...flattenSubFamilyTree(sf.sub_family || [], depth + 1),
-      ])
     }
   
     return (
@@ -136,7 +149,7 @@ const AdminMemberCreate = () => {
                     <Layers className="w-4 h-4" />
                     Parent Sub-Family (Optional)
                   </label>
-                  {!famLoading && family.sub_family?.length === 0 ? (
+                  {!famLoading && subFamilies.length <= 0 ? (
                     <div className="bg-gray-800/50 border border-gray-700 p-4 rounded-xl text-gray-500 text-sm">
                       No sub-families available to choose from
                     </div>
@@ -147,12 +160,11 @@ const AdminMemberCreate = () => {
                         className="w-full h-12 px-4 rounded-xl outline-none bg-gray-800/50 border border-gray-700 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all cursor-pointer"
                       >
                         <option value="">None</option>
-                        {flattenSubFamilyTree(family.sub_family).map((subFamily) => (
-                          <option key={subFamily._id} value={subFamily._id}>
-                            {"— ".repeat(subFamily.depth)}
-                            {subFamily.name}
-                          </option>
-                        ))}
+                        {!subFamLoading && (
+                          subFamilies.map((subFamily) => (
+                            <option value={subFamily._id} key={subFamily._id}>{subFamily.name}</option>
+                          ))
+                        )}
                       </select>
                   )}
                 </div>

@@ -17,4 +17,6 @@ router.delete("/remove/member/:memberId", controller.removeMember);
 
 router.post("/create/sub-family", controller.createSubFamily);
 
+router.get("/sub-families", controller.fetchSubFamilies);
+
 export default router;
