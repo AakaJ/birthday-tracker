@@ -58,7 +58,7 @@ router.post("/request", async (req, res) => {
 })
 
 router.post("/verify", async (req, res, next) => {
-    const { email, code } = req.body;
+    const { email, code, platform } = req.body;
 
     const member = await Member.findOne({ email: email?.toLowerCase() });
     if (!member) return res.status(400).json({ error: "Invalid" });
@@ -78,6 +78,29 @@ router.post("/verify", async (req, res, next) => {
 
     authCode.used = true;
     await authCode.save();
+
+    if (platform === "mobile") {
+        const token = jwt.sign(
+            {
+                sub: member._id.toString(),
+                type: "Member",
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "7d",
+            }
+        );
+
+        return res.json({
+            ok: true,
+            token,
+            user: {
+                id: member._id,
+                name: member.name,
+                email: member.email,
+            },
+        });
+    }
 
     req.login({ ...member.toObject(), _type: "Member" }, (err) => {
         if (err) return next(err);

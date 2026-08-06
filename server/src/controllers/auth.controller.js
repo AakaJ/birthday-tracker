@@ -17,14 +17,10 @@ export const logOut = (req, res) => {
 };
 
 export const profile = (req, res) => {
-  if (req.isAuthenticated()) {
     res.json({
       authenticated: true,
       user: req.user,
     });
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
-  }
 };
 
 export const failure = (req, res) => {

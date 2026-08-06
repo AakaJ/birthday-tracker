@@ -370,7 +370,6 @@ export const birthdayRange = async (req, res) => {
 
 export const specificFamilyBirthdays = async (req, res) => {
   try {
-    if (req.isAuthenticated()) {
         const family = await Family.findById(req.user.family_id).populate("members", "name birthday");
 
         if (!family) {
@@ -418,11 +417,6 @@ export const specificFamilyBirthdays = async (req, res) => {
         today: birthdaysToday,
         nextWeek: birthdaysNextWeek,
         });
-    } else {
-        res.status(401).json({
-            message: "Unauthorized",
-        })
-    }
   } catch (err) {
     res.status(500).json({
       success: false,

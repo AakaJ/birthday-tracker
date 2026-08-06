@@ -5,7 +5,6 @@ import SubFamily from "../schemas/subFamily.schema.js";
 
 export const getFamily = async (req, res) => {
   try {
-    if (req.isAuthenticated()) {
       const family = await Family.findById(req.user.family_id).lean().populate("members", "username birthday")
 
       if (!family) {
@@ -40,9 +39,6 @@ export const getFamily = async (req, res) => {
       res.json({
         family: response,
       });
-    } else {
-      res.status(401).json({ message: "Unauthorized" });
-    }
   } catch (err) {
     res.status(500).json({
       error: err.message,
@@ -61,7 +57,6 @@ export const createFamily = async (req, res) => {
   }
 
   try {
-    if (req.isAuthenticated()) {
       await Family.create({
         family_name: name,
         origin: origin,
@@ -75,11 +70,6 @@ export const createFamily = async (req, res) => {
       res.status(201).json({
         message: "Family was created successfully",
       });
-    } else {
-      res.status(401).json({
-        message: "Unauthorized",
-      });
-    }
   } catch (err) {
     res.status(500).json({
       error: err.message,
@@ -160,7 +150,6 @@ export const editFamily = async (req, res) => {
 export const adminAddMember = async (req, res) => {
   const { name, birthday, email, subFamilyId, bio } = req.body;
 
-  if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
 
@@ -209,9 +198,6 @@ export const adminAddMember = async (req, res) => {
       res.status(500).json({ error: err.message });
       console.log(err.message);
     }
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
-  }
 }
 
 export const addMember = async (req, res) => {
@@ -258,7 +244,6 @@ export const addMember = async (req, res) => {
 export const removeMember = async (req, res) => {
   const { memberId } = req.params;
 
-  if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
 
@@ -283,17 +268,11 @@ export const removeMember = async (req, res) => {
         error: err.message,
       });
     }
-  } else {
-    res.status(401).json({
-      message: "Unauthorized",
-    });
-  }
 };
 
 export const createSubFamily = async (req, res) => {
   const { name, origin } = req.body;
 
-  if (req.isAuthenticated()) {
     try {
       const family = await Family.findById(req.user.family_id);
 
@@ -319,14 +298,10 @@ export const createSubFamily = async (req, res) => {
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
-  } else {
-    res.status(401).json({ message: "Unauthorized" });
-  }
 };
 
 export const fetchSubFamilies = async (req, res) => {
   try {
-    if (req.isAuthenticated()) {
       const family = await Family.findById(req.user.family_id);
 
       if (!family) {
@@ -341,9 +316,6 @@ export const fetchSubFamilies = async (req, res) => {
 
       res.json({ subFamilies });
 
-    } else {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
   } catch (err) {
     res.status(500).json({ message: "Failed fetching sub families" });
   }
